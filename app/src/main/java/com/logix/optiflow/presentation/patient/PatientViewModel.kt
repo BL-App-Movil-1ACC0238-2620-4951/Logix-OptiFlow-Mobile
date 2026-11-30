@@ -40,15 +40,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
-private val es = Locale("es", "PE")
+private val es = AppText.locale
 private val zone: ZoneId = STORE_ZONE
 
 enum class AppointmentStatus(val label: String) {
-    CONFIRMED("Confirmada"),
-    PENDING("Pendiente"),
-    CANCELLED("Cancelada"),
-    COMPLETED("Completada"),
+    CONFIRMED(tr(R.string.confirmed)),
+    PENDING(tr(R.string.pending)),
+    CANCELLED(tr(R.string.canceled2)),
+    COMPLETED(tr(R.string.completed2)),
 }
 
 data class AppointmentUi(
@@ -94,11 +97,11 @@ data class OrderUi(
     val statusLabel: String
         get() =
             when (step) {
-                0 -> "Pedido recibido"
-                1 -> "Pago confirmado"
-                2 -> "En producción"
-                3 -> "Listo para retirar"
-                else -> "Entregado"
+                0 -> tr(R.string.orderReceived)
+                1 -> tr(R.string.paymentConfirmed)
+                2 -> tr(R.string.inProduction)
+                3 -> tr(R.string.readyForPickup)
+                else -> tr(R.string.delivered2)
             }
 }
 
@@ -228,8 +231,8 @@ class PatientViewModel @Inject constructor(
                         id = appt.id.toString(),
                         start = appt.startDateTime,
                         end = appt.endDateTime,
-                        title = "Evaluación visual",
-                        storeName = store?.name ?: "Óptica OptiFlow",
+                        title = tr(R.string.eyeExamination),
+                        storeName = store?.name ?: tr(R.string.optiflowOpticalStore),
                         storeAddress = store?.address ?: "",
                         status = mapStatus(appt.status),
                         isPast = appt.endDateTime.isBefore(now),
@@ -370,24 +373,24 @@ class PatientViewModel @Inject constructor(
         val estimate =
             dto.estimatedDeliveryDate
                 ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-                ?.let { DateTimeFormatter.ofPattern("d 'de' MMMM", es).format(it) }
-                ?: "por confirmar"
+                ?.let { DateTimeFormatter.ofPattern(tr(R.string.datePatternDayMonth), es).format(it) }
+                ?: tr(R.string.toBeConfirmed2)
         val frame = items.firstOrNull { it.type == "FRAME" }?.description
         val lens =
             items.filter { it.type != "FRAME" }.joinToString(" · ") { it.description }.ifBlank { null }
-                ?: dto.lenses.firstOrNull()?.specifications ?: "Lentes"
+                ?: dto.lenses.firstOrNull()?.specifications ?: tr(R.string.lenses)
         val history =
             dto.statusHistory.mapNotNull { change -> change.changedAt?.let(::shortDateTime) }
         return OrderUi(
             id = dto.id.toString(),
             code = "OF-" + dto.id.toString().take(4).uppercase(Locale.US),
-            title = if (frame != null) "Lentes ópticos + montura" else "Lentes ópticos",
+            title = if (frame != null) tr(R.string.prescriptionLensesFrame) else tr(R.string.prescriptionLenses),
             dateLabel = DateTimeFormatter.ofPattern("d MMM", es).withZone(zone).format(created),
             step = step,
             estimate = estimate,
-            product = frame ?: "Lentes",
+            product = frame ?: tr(R.string.lenses),
             productDetail = lens,
-            pickup = storeName ?: "Óptica OptiFlow",
+            pickup = storeName ?: tr(R.string.optiflowOpticalStore),
             history = history.ifEmpty { listOf(shortDateTime(created)) },
             fromApi = true,
             statusDates =
@@ -406,9 +409,9 @@ class PatientViewModel @Inject constructor(
                     ?.uppercase(es)
                     ?.replace(".", "")
                     ?: "—",
-            title = "Evaluación visual",
-            summary = dto.observations?.takeIf { it.isNotBlank() } ?: "Sin observaciones",
-            professional = "Optometrista de OptiFlow",
+            title = tr(R.string.eyeExamination),
+            summary = dto.observations?.takeIf { it.isNotBlank() } ?: tr(R.string.noNotes),
+            professional = tr(R.string.optiflowOptometrist),
         )
 
     private fun latestPrescription(records: List<ClinicalRecord>, name: String): PrescriptionUi? {
@@ -429,8 +432,8 @@ class PatientViewModel @Inject constructor(
                     date =
                         record.examinationDate
                             ?.let { DateTimeFormatter.ofPattern("d MMM yyyy", es).withZone(zone).format(it) }
-                            ?: "Sin fecha",
-                    summary = "OD ${fmt(p.sphereOD)} · OI ${fmt(p.sphereOS)}",
+                            ?: tr(R.string.noDate),
+                    summary = tr(R.string.od1Os2, fmt(p.sphereOD), fmt(p.sphereOS)),
                 )
             }
     }
@@ -441,7 +444,7 @@ class PatientViewModel @Inject constructor(
             patientName = name,
             diagnoses = emptyList(),
             date = DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(zone).format(date),
-            issuedLabel = "Emitida el " + DateTimeFormatter.ofPattern("d MMM yyyy", es).withZone(zone).format(date),
+            issuedLabel = tr(R.string.issuedOn) + DateTimeFormatter.ofPattern("d MMM yyyy", es).withZone(zone).format(date),
             sphereOD = fmt(p.sphereOD),
             cylinderOD = fmt(p.cylinderOD),
             axisOD = p.axisOD?.let { "$it°" } ?: "—",
@@ -490,7 +493,7 @@ class PatientViewModel @Inject constructor(
             title = title,
             storeName = storeName,
             storeAddress = storeAddress,
-            professional = "Optometrista de turno",
+            professional = tr(R.string.optometristOnDuty),
             status = status,
             isPast = isPast,
             fromApi = fromApi,

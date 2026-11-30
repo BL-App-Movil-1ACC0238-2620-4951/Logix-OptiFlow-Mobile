@@ -89,14 +89,17 @@ import com.logix.optiflow.presentation.theme.StaffHero
 import com.logix.optiflow.presentation.theme.StaffInk
 import com.logix.optiflow.presentation.theme.StaffMuted
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
+import java.time.format.DateTimeFormatter
 
-private val WEEK_DAYS = listOf("LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB")
+private val WEEK_DAY = DateTimeFormatter.ofPattern("EEE", AppText.locale)
 
 private fun greeting(): String =
     when (java.time.LocalTime.now(STORE_ZONE).hour) {
-        in 5..11 -> "Buenos días"
-        in 12..18 -> "Buenas tardes"
-        else -> "Buenas noches"
+        in 5..11 -> tr(R.string.goodMorning)
+        in 12..18 -> tr(R.string.goodAfternoon)
+        else -> tr(R.string.goodEvening)
     }
 
 @Composable
@@ -119,9 +122,9 @@ fun StaffDashboardScreen(nav: NavController) {
                 Column(Modifier.weight(1f)) {
                     Txt(state.agendaDateLabel, 11, color = Slate300, family = Inter, letterSpacing = 1.54.sp)
                     VSpace(10.dp)
-                    Txt("Tu jornada, de un vistazo", 21, weight = FontWeight.Bold, color = White, family = Inter, letterSpacing = (-0.9).sp)
+                    Txt(tr(R.string.yourWorkdayAtAGlance), 21, weight = FontWeight.Bold, color = White, family = Inter, letterSpacing = (-0.9).sp)
                     VSpace(6.dp)
-                    Txt("Todo listo para comenzar.", 13, color = Slate300, family = Inter)
+                    Txt(tr(R.string.everythingIsReadyToGetStarted), 13, color = Slate300, family = Inter)
                 }
                 Box(Modifier.size(42.dp).clip(CircleShape).background(StaffChip), contentAlignment = Alignment.Center) {
                     Txt(state.initials, 10, color = StaffHeader, family = Inter)
@@ -132,25 +135,25 @@ fun StaffDashboardScreen(nav: NavController) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (role.can(StaffFeature.AGENDA)) {
                 val pending = state.agenda.count { it.status != AgendaStatus.DONE }
-                StatCard(R.drawable.lucide_ic_calendar, "${state.agenda.size}", "Citas de hoy", "$pending pendientes", Modifier.weight(1f)) {
+                StatCard(R.drawable.lucide_ic_calendar, "${state.agenda.size}", tr(R.string.todaySAppointments), tr(R.string.pendingCount, pending), Modifier.weight(1f)) {
                     nav.navigate(Routes.S_AGENDA)
                 }
             }
             if (role.can(StaffFeature.PRODUCTION)) {
                 val active = state.productionOrders.count { it.stage != ProductionStage.DELIVERED }
                 val ready = state.productionOrders.count { it.stage == ProductionStage.READY_FOR_DELIVERY }
-                StatCard(R.drawable.lucide_ic_briefcase, "$active", "En producción", "$ready por entregar", Modifier.weight(1f)) {
+                StatCard(R.drawable.lucide_ic_briefcase, "$active", tr(R.string.inProduction), tr(R.string.awaitingDelivery, ready), Modifier.weight(1f)) {
                     nav.navigate(Routes.S_PRODUCTION)
                 }
             }
         }
         if (role.can(StaffFeature.AGENDA)) {
             VSpace(24.dp)
-            StaffSectionTitle("Próxima atención", "Ver agenda") { nav.navigate(Routes.S_AGENDA) }
+            StaffSectionTitle(tr(R.string.nextConsultation), tr(R.string.viewAgenda)) { nav.navigate(Routes.S_AGENDA) }
             VSpace(12.dp)
             val next = state.agenda.firstOrNull { it.status != AgendaStatus.DONE }
             if (next == null) {
-                Txt("No hay más citas para hoy.", 12, color = Slate400, family = Inter)
+                Txt(tr(R.string.thereAreNoMoreAppointmentsToday), 12, color = Slate400, family = Inter)
             } else {
                 Row(
                     Modifier.fillMaxWidth().staffCard().tap { nav.navigate(Routes.staffPatient(next.patientId)) }.padding(14.dp),
@@ -161,9 +164,9 @@ fun StaffDashboardScreen(nav: NavController) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         StaffPill(
                             when (next.status) {
-                                AgendaStatus.WAITING -> "En sala de espera"
-                                AgendaStatus.PENDING -> "Por confirmar"
-                                else -> "Confirmada"
+                                AgendaStatus.WAITING -> tr(R.string.inTheWaitingRoom2)
+                                AgendaStatus.PENDING -> tr(R.string.toBeConfirmed)
+                                else -> tr(R.string.confirmed)
                             },
                         )
                         Txt(next.name, 14, color = StaffInk, family = Inter)
@@ -175,17 +178,17 @@ fun StaffDashboardScreen(nav: NavController) {
         }
         val actions =
             listOfNotNull(
-                Triple(R.drawable.lucide_ic_users, "Nuevo paciente", Routes.S_NEW_PATIENT).takeIf { role.can(StaffFeature.PATIENTS) },
-                Triple(R.drawable.lucide_ic_scan, "Escanear", Routes.S_SCANNER)
+                Triple(R.drawable.lucide_ic_users, tr(R.string.newPatient2), Routes.S_NEW_PATIENT).takeIf { role.can(StaffFeature.PATIENTS) },
+                Triple(R.drawable.lucide_ic_scan, tr(R.string.scan), Routes.S_SCANNER)
                     .takeIf { role.can(StaffFeature.STOCK) || role.can(StaffFeature.INVENTORY) },
-                Triple(R.drawable.lucide_ic_file_text, "Cotización", Routes.S_QUOTE).takeIf { role.can(StaffFeature.QUOTES) },
-                Triple(R.drawable.lucide_ic_credit_card, "Nueva venta", Routes.S_QUOTE).takeIf { role.can(StaffFeature.SALES) },
-                Triple(R.drawable.lucide_ic_briefcase, "Órdenes", Routes.S_PRODUCTION)
+                Triple(R.drawable.lucide_ic_file_text, tr(R.string.quotation), Routes.S_QUOTE).takeIf { role.can(StaffFeature.QUOTES) },
+                Triple(R.drawable.lucide_ic_credit_card, tr(R.string.newSale), Routes.S_QUOTE).takeIf { role.can(StaffFeature.SALES) },
+                Triple(R.drawable.lucide_ic_briefcase, tr(R.string.workOrders), Routes.S_PRODUCTION)
                     .takeIf { role.can(StaffFeature.PRODUCTION) && !role.can(StaffFeature.SALES) },
             )
         if (actions.isNotEmpty()) {
             VSpace(24.dp)
-            StaffSectionTitle("Acciones frecuentes")
+            StaffSectionTitle(tr(R.string.frequentActions))
             VSpace(12.dp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -225,15 +228,15 @@ fun StaffDashboardScreen(nav: NavController) {
                 Column(Modifier.weight(1f)) {
                     Txt(
                         when (total) {
-                            0 -> "Sin alertas por ahora"
-                            1 -> "1 alerta requiere atención"
-                            else -> "$total alertas requieren atención"
+                            0 -> tr(R.string.noAlertsYet)
+                            1 -> tr(R.string.value1AlertNeedsAttention)
+                            else -> tr(R.string.alertsNeedAttention, total)
                         },
                         12,
                         color = StaffInk,
                         family = Inter,
                     )
-                    Txt("$stockAlerts de stock · $productionAlerts de producción", 11, color = StaffMuted, family = Inter)
+                    Txt(tr(R.string.stockProduction, stockAlerts, productionAlerts), 11, color = StaffMuted, family = Inter)
                 }
                 LIcon(R.drawable.lucide_ic_chevron_right, StaffInk, 22.dp)
             }
@@ -260,10 +263,10 @@ private fun StatCard(icon: Int, value: String, title: String, subtitle: String, 
 
 private val agendaFilters =
     listOf(
-        "Todas" to { _: AgendaItem -> true },
-        "En espera" to { item: AgendaItem -> item.status == AgendaStatus.WAITING },
-        "Confirmadas" to { item: AgendaItem -> item.status == AgendaStatus.CONFIRMED },
-        "Retiros" to { item: AgendaItem -> item.status == AgendaStatus.PICKUP },
+        tr(R.string.all) to { _: AgendaItem -> true },
+        tr(R.string.waiting) to { item: AgendaItem -> item.status == AgendaStatus.WAITING },
+        tr(R.string.confirmed2) to { item: AgendaItem -> item.status == AgendaStatus.CONFIRMED },
+        tr(R.string.pickups) to { item: AgendaItem -> item.status == AgendaStatus.PICKUP },
     )
 
 @Composable
@@ -286,13 +289,13 @@ fun StaffAgendaScreen(nav: NavController) {
         nav = nav,
         tab = StaffTab.AGENDA,
         topBar = {
-            StaffTopBar("Citas y agenda", eyebrow = state.storeName) {
+            StaffTopBar(tr(R.string.appointmentsAndAgenda), eyebrow = state.storeName) {
                 if (state.role.can(StaffFeature.ALERTS)) StaffBell { nav.navigate(Routes.S_ALERTS) }
             }
         },
         overlay = {
             StaffFab(
-                "Nueva cita",
+                tr(R.string.newAppointment),
                 onClick = { nav.navigate(Routes.newAppointment()) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 22.dp),
             )
@@ -304,9 +307,9 @@ fun StaffAgendaScreen(nav: NavController) {
                 Column(Modifier.weight(1f)) {
                     Txt(state.agendaDateLabel, 9, color = Slate300, family = Inter, letterSpacing = 1.2.sp)
                     VSpace(8.dp)
-                    Txt("${agenda.size} " + (if (agenda.size == 1) "paciente" else "pacientes") + if (state.isToday) " hoy" else "", 20, color = White, family = Inter)
+                    Txt((if (agenda.size == 1) tr(R.string.onePatientCount, agenda.size) else tr(R.string.patientsCount, agenda.size)) + if (state.isToday) " " + tr(R.string.todayLower) else "", 20, color = White, family = Inter)
                     VSpace(8.dp)
-                    Txt("$done consultas completadas · ${waiting.size} en sala de espera", 11, color = Slate300, family = Inter)
+                    Txt(tr(R.string.consultationsCompletedInTheWaitingRoom, done, waiting.size), 11, color = Slate300, family = Inter)
                 }
                 Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(StaffChip), contentAlignment = Alignment.Center) {
                     Txt("${agenda.size}", 13, color = StaffHeader, family = Inter)
@@ -316,7 +319,7 @@ fun StaffAgendaScreen(nav: NavController) {
         VSpace(14.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.agendaWeek.forEachIndexed { index, date ->
-                val dow = WEEK_DAYS[index]
+                val dow = date.format(WEEK_DAY).uppercase(AppText.locale).trimEnd('.')
                 val num = date.dayOfMonth.toString()
                 val selected = date == state.agendaDate
                 Column(
@@ -345,12 +348,12 @@ fun StaffAgendaScreen(nav: NavController) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 LIcon(R.drawable.lucide_ic_list_filter, StaffAccent, 14.dp)
                 HSpace(6.dp)
-                Txt("Filtro activo: ${agendaFilters[filter].first.lowercase()}", 10, weight = FontWeight.SemiBold, color = StaffAccent, family = Inter)
+                Txt(tr(R.string.activeFilter, agendaFilters[filter].first.lowercase()), 10, weight = FontWeight.SemiBold, color = StaffAccent, family = Inter)
             }
         }
         if (filter == 0 || filter == 1) {
             VSpace(26.dp)
-            StaffSectionTitle("En sala de espera", "Sala 1")
+            StaffSectionTitle(tr(R.string.inTheWaitingRoom2), tr(R.string.room1))
             VSpace(12.dp)
             waiting.forEach { item ->
                 Column(Modifier.fillMaxWidth().staffCard().padding(14.dp)) {
@@ -358,7 +361,7 @@ fun StaffAgendaScreen(nav: NavController) {
                         StaffInitials(initialsOf(item.name))
                         HSpace(12.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            StaffPill("En sala", icon = R.drawable.lucide_ic_clock)
+                            StaffPill(tr(R.string.inTheWaitingRoom), icon = R.drawable.lucide_ic_clock)
                             Txt(item.name, 14, color = StaffInk, family = Inter)
                             Txt("${item.time} · ${item.service}", 11, color = Slate400, family = Inter)
                         }
@@ -368,7 +371,7 @@ fun StaffAgendaScreen(nav: NavController) {
                     if (state.role.can(StaffFeature.CLINICAL) && appointmentId != null) {
                         VSpace(14.dp)
                         StaffButton(
-                            "Iniciar atención clínica",
+                            tr(R.string.startClinicalConsultation),
                             onClick = { nav.navigate(Routes.clinicalCare(appointmentId, item.patientId)) },
                             icon = R.drawable.lucide_ic_eye,
                             height = 48.dp,
@@ -379,7 +382,7 @@ fun StaffAgendaScreen(nav: NavController) {
         }
         if (filter != 1) {
             VSpace(26.dp)
-            StaffSectionTitle("Siguientes citas", "${next.size} por atender")
+            StaffSectionTitle(tr(R.string.nextAppointments), tr(R.string.awaitingConsultation, next.size))
             VSpace(12.dp)
             next.forEach { item ->
                 AgendaRow(item) { nav.navigate(Routes.staffPatient(item.patientId)) }
@@ -407,10 +410,10 @@ private fun AgendaRow(item: AgendaItem, onClick: () -> Unit) {
         HSpace(12.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             when (item.status) {
-                AgendaStatus.CONFIRMED -> StaffPill("Confirmada")
-                AgendaStatus.PENDING -> StaffPill("Por confirmar", icon = R.drawable.lucide_ic_clock)
-                AgendaStatus.PICKUP -> StaffPill("Retiro", icon = R.drawable.lucide_ic_package)
-                else -> StaffPill("Atendida")
+                AgendaStatus.CONFIRMED -> StaffPill(tr(R.string.confirmed))
+                AgendaStatus.PENDING -> StaffPill(tr(R.string.toBeConfirmed), icon = R.drawable.lucide_ic_clock)
+                AgendaStatus.PICKUP -> StaffPill(tr(R.string.pickup), icon = R.drawable.lucide_ic_package)
+                else -> StaffPill(tr(R.string.completed))
             }
             Txt(item.name, 14, color = StaffInk, family = Inter)
             Txt(item.service, 11, color = Slate400, family = Inter)
@@ -441,11 +444,11 @@ fun StaffPatientsScreen(nav: NavController) {
         nav = nav,
         tab = StaffTab.PATIENTS,
         topBar = {
-            StaffTopBar("Pacientes") { StaffCircleAction(R.drawable.lucide_ic_plus) { nav.navigate(Routes.S_NEW_PATIENT) } }
+            StaffTopBar(tr(R.string.patients)) { StaffCircleAction(R.drawable.lucide_ic_plus) { nav.navigate(Routes.S_NEW_PATIENT) } }
         },
         overlay = {
             StaffFab(
-                "Nuevo paciente",
+                tr(R.string.newPatient2),
                 onClick = { nav.navigate(Routes.S_NEW_PATIENT) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 22.dp),
             )
@@ -453,36 +456,36 @@ fun StaffPatientsScreen(nav: NavController) {
     ) {
         VSpace(16.dp)
         StaffHero(padding = androidx.compose.foundation.layout.PaddingValues(20.dp, 22.dp)) {
-            Txt("Expedientes de pacientes", 18, color = White, family = Inter)
+            Txt(tr(R.string.patientRecords), 18, color = White, family = Inter)
             VSpace(8.dp)
-            Txt("Fichas optométricas, recetas y seguimientos al día.", 11, color = Slate300, family = Inter)
+            Txt(tr(R.string.upToDateEyeExaminationRecordsPrescriptionsAnd), 11, color = Slate300, family = Inter)
             VSpace(22.dp)
             Row {
-                StatColumn(state.patients.size.toString(), "Total pacientes", White, Modifier.weight(1f))
-                StatColumn(state.newPatientsThisMonth.toString(), "Nuevos este mes", Color(0xFF34D399), Modifier.weight(1f))
-                StatColumn(state.patientsWithRecords.toString(), "Con ficha vigente", White, Modifier.weight(1f))
+                StatColumn(state.patients.size.toString(), tr(R.string.totalPatients), White, Modifier.weight(1f))
+                StatColumn(state.newPatientsThisMonth.toString(), tr(R.string.newThisMonth), Color(0xFF34D399), Modifier.weight(1f))
+                StatColumn(state.patientsWithRecords.toString(), tr(R.string.withACurrentClinicalRecord), White, Modifier.weight(1f))
             }
         }
         VSpace(16.dp)
-        SearchField(query, { query = it }, if (live) "Buscar por nombre, correo o teléfono" else "Buscar por nombre, RUT o teléfono")
+        SearchField(query, { query = it }, if (live) tr(R.string.searchByNameEmailOrPhone) else tr(R.string.searchByNameIdOrPhone))
         VSpace(12.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (
                 if (live) {
                     listOf(
-                        "Todos (${state.patients.size})",
-                        "En atención (${state.patients.count { it.id in waitingIds }})",
-                        "En taller (${state.patients.count { it.id in state.workshopPatientIds }})",
+                        tr(R.string.all3, state.patients.size),
+                        tr(R.string.inConsultation, state.patients.count { it.id in waitingIds }),
+                        tr(R.string.inTheWorkshop, state.patients.count { it.id in state.workshopPatientIds }),
                     )
                 } else {
-                    listOf("Todos (1.248)", "En atención (1)", "En taller (12)")
+                    listOf(tr(R.string.all3, "1.248"), tr(R.string.inConsultation, 1), tr(R.string.inTheWorkshop, 12))
                 }
             ).forEachIndexed { index, label ->
                 StaffChip(label, filter == index) { filter = index }
             }
         }
         VSpace(26.dp)
-        StaffSectionTitle("Pacientes recientes", "Ordenar por fecha")
+        StaffSectionTitle(tr(R.string.recentPatients), tr(R.string.sortByDate))
         VSpace(12.dp)
         val tints = listOf(Lavender, Color(0xFFDBEAFE), Color(0xFFF3F4FF), Color(0xFFE0E7FF))
         patients.forEachIndexed { index, patient ->
@@ -530,44 +533,44 @@ fun StaffInventoryScreen(nav: NavController) {
     StaffScreen(
         nav = nav,
         tab = StaffTab.INVENTORY,
-        topBar = { StaffTopBar("Inventario") { StaffCircleAction(R.drawable.lucide_ic_scan) { nav.navigate(Routes.S_SCANNER) } } },
+        topBar = { StaffTopBar(tr(R.string.inventory)) { StaffCircleAction(R.drawable.lucide_ic_scan) { nav.navigate(Routes.S_SCANNER) } } },
     ) {
         VSpace(16.dp)
         StaffHero(radius = 20.dp, padding = androidx.compose.foundation.layout.PaddingValues(18.dp, 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Txt("CONTROL DE STOCK · ${staff.storeName.uppercase()}", 8, color = Slate300, family = Inter, letterSpacing = 1.sp, maxLines = 1)
+                    Txt(tr(R.string.stockControl, staff.storeName.uppercase()), 8, color = Slate300, family = Inter, letterSpacing = 1.sp, maxLines = 1)
                     VSpace(8.dp)
-                    Txt("Catálogo y stock", 18, color = White, family = Inter)
+                    Txt(tr(R.string.catalogAndStock), 18, color = White, family = Inter)
                     VSpace(6.dp)
-                    Txt("${state.rows.size} modelos en el catálogo de la cadena.", 10, color = Slate300, family = Inter)
+                    Txt(tr(R.string.modelsInTheChainSCatalog, state.rows.size), 10, color = Slate300, family = Inter)
                 }
                 LIcon(R.drawable.lucide_ic_layout_grid, Color(0xFFB7C4FF), 44.dp)
             }
         }
         VSpace(12.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            StatCard(R.drawable.lucide_ic_eye, "${state.totalUnits}", "En stock", "${state.lowCount} por reponer", Modifier.weight(1f)) {
+            StatCard(R.drawable.lucide_ic_eye, "${state.totalUnits}", tr(R.string.inStock), tr(R.string.toReplenish, state.lowCount), Modifier.weight(1f)) {
                 if (role.can(StaffFeature.ALERTS)) nav.navigate(Routes.S_ALERTS)
             }
             if (role.can(StaffFeature.PRODUCTION)) {
                 val open = staff.productionOrders.filter { it.stage != ProductionStage.DELIVERED }
-                StatCard(R.drawable.lucide_ic_briefcase, "${open.size}", "En taller / lab", "${open.count { it.needsAttention }} con retraso", Modifier.weight(1f)) {
+                StatCard(R.drawable.lucide_ic_briefcase, "${open.size}", tr(R.string.workshopLab), tr(R.string.delayed2, open.count { it.needsAttention }), Modifier.weight(1f)) {
                     nav.navigate(Routes.S_PRODUCTION)
                 }
             } else {
-                StatCard(R.drawable.lucide_ic_briefcase, "${state.rows.count { (it.stock?.quantity ?: 0) == 0 }}", "Sin stock", "modelos agotados aquí", Modifier.weight(1f))
+                StatCard(R.drawable.lucide_ic_briefcase, "${state.rows.count { (it.stock?.quantity ?: 0) == 0 }}", tr(R.string.outOfStock), tr(R.string.modelsOutOfStockHere), Modifier.weight(1f))
             }
         }
         VSpace(12.dp)
-        SearchField(state.query, vm::setQuery, "Buscar modelo, SKU o color")
+        SearchField(state.query, vm::setQuery, tr(R.string.searchModelSkuOrColor))
         VSpace(26.dp)
-        StaffSectionTitle("Catálogo · ${rows.size} ${if (rows.size == 1) "modelo" else "modelos"}")
+        StaffSectionTitle(tr(R.string.catalog, rows.size, if (rows.size == 1) tr(R.string.modelSingular) else tr(R.string.modelPlural)))
         VSpace(12.dp)
         when {
-            state.isLoading -> Txt("Cargando…", 12, color = Slate400, family = Inter)
+            state.isLoading -> Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
             state.errorMessage != null -> Txt(state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
-            rows.isEmpty() -> Txt("No hay monturas que coincidan.", 12, color = Slate400, family = Inter)
+            rows.isEmpty() -> Txt(tr(R.string.noFramesMatchYourSearch), 12, color = Slate400, family = Inter)
         }
         rows.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -580,14 +583,14 @@ fun StaffInventoryScreen(nav: NavController) {
         }
         val actions =
             listOfNotNull(
-                Triple(R.drawable.lucide_ic_plus, "Nueva montura", Routes.S_NEW_FRAME).takeIf { role.can(StaffFeature.CATALOG) },
-                Triple(R.drawable.lucide_ic_box, "Ingresar stock", Routes.movement()).takeIf { role.can(StaffFeature.INVENTORY) },
-                Triple(R.drawable.lucide_ic_bell, "Alertas", Routes.S_ALERTS).takeIf { role.can(StaffFeature.ALERTS) },
-                Triple(R.drawable.lucide_ic_file_text, "Órdenes", Routes.S_PRODUCTION).takeIf { role.can(StaffFeature.PRODUCTION) },
+                Triple(R.drawable.lucide_ic_plus, tr(R.string.newFrame), Routes.S_NEW_FRAME).takeIf { role.can(StaffFeature.CATALOG) },
+                Triple(R.drawable.lucide_ic_box, tr(R.string.addStock), Routes.movement()).takeIf { role.can(StaffFeature.INVENTORY) },
+                Triple(R.drawable.lucide_ic_bell, tr(R.string.alerts), Routes.S_ALERTS).takeIf { role.can(StaffFeature.ALERTS) },
+                Triple(R.drawable.lucide_ic_file_text, tr(R.string.workOrders), Routes.S_PRODUCTION).takeIf { role.can(StaffFeature.PRODUCTION) },
             )
         if (actions.isNotEmpty()) {
             VSpace(14.dp)
-            StaffSectionTitle("Acciones rápidas")
+            StaffSectionTitle(tr(R.string.quickActions))
             VSpace(12.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 actions.forEach { (icon, label, route) ->
@@ -610,9 +613,9 @@ fun StaffInventoryScreen(nav: NavController) {
 fun stockTag(row: InventoryRow): String {
     val quantity = row.stock?.quantity ?: 0
     return when {
-        quantity == 0 -> "Sin stock"
-        row.stock?.low == true -> "Stock bajo"
-        else -> "Disponible"
+        quantity == 0 -> tr(R.string.outOfStock)
+        row.stock?.low == true -> tr(R.string.lowStock)
+        else -> tr(R.string.available)
     }
 }
 
@@ -636,7 +639,7 @@ private fun ProductCard(row: InventoryRow, modifier: Modifier, onClick: () -> Un
         VSpace(14.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt(soles(frame.price), 13, weight = FontWeight.SemiBold, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
-            Txt("$quantity disp.", 9, color = if (quantity == 0) ErrorRed else StaffGreen, family = Inter)
+            Txt(tr(R.string.availableShort, quantity), 9, color = if (quantity == 0) ErrorRed else StaffGreen, family = Inter)
         }
         VSpace(14.dp)
     }
@@ -647,17 +650,17 @@ fun StaffMoreScreen(nav: NavController) {
     val vm = staffViewModel()
     val state by vm.uiState.collectAsState()
     val role = state.role
-    StaffScreen(nav = nav, tab = StaffTab.MORE, topBar = { StaffTopBar("Más herramientas") }) {
+    StaffScreen(nav = nav, tab = StaffTab.MORE, topBar = { StaffTopBar(tr(R.string.moreTools)) }) {
         val operation =
             listOfNotNull(
-                ToolItem(R.drawable.lucide_ic_credit_card, "Ventas y pagos", "Nueva venta desde una cotización") { nav.navigate(Routes.S_QUOTE) }
+                ToolItem(R.drawable.lucide_ic_credit_card, tr(R.string.salesAndPayments), tr(R.string.newSaleFromAQuotation)) { nav.navigate(Routes.S_QUOTE) }
                     .takeIf { role.can(StaffFeature.SALES) },
-                ToolItem(R.drawable.lucide_ic_file_text, "Cotizaciones", "Pendientes y enviadas") { nav.navigate(Routes.S_QUOTE) }
+                ToolItem(R.drawable.lucide_ic_file_text, tr(R.string.quotations), tr(R.string.pendingAndSent)) { nav.navigate(Routes.S_QUOTE) }
                     .takeIf { role.can(StaffFeature.QUOTES) },
                 ToolItem(
                     R.drawable.lucide_ic_briefcase,
-                    "Órdenes de trabajo",
-                    "Producción y entregas",
+                    tr(R.string.workOrders2),
+                    tr(R.string.productionAndDeliveries),
                     badge = state.productionOrders.count { it.stage != ProductionStage.DELIVERED }.takeIf { it > 0 }?.toString(),
                 ) {
                     nav.navigate(Routes.S_PRODUCTION)
@@ -665,30 +668,30 @@ fun StaffMoreScreen(nav: NavController) {
             )
         if (operation.isNotEmpty()) {
             VSpace(30.dp)
-            Txt("Operación", 18, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+            Txt(tr(R.string.operation), 18, weight = FontWeight.Bold, color = StaffInk, family = Inter)
             VSpace(12.dp)
             ToolList(operation)
         }
         val management =
             listOfNotNull(
-                ToolItem(R.drawable.lucide_ic_bell, "Alertas", "Stock crítico y órdenes") { nav.navigate(Routes.S_ALERTS) }
+                ToolItem(R.drawable.lucide_ic_bell, tr(R.string.alerts), tr(R.string.criticalStockAndOrders)) { nav.navigate(Routes.S_ALERTS) }
                     .takeIf { role.can(StaffFeature.ALERTS) },
-                ToolItem(R.drawable.lucide_ic_chart_no_axes_column, "Reportes", "Ventas, producción e inventario del mes") { nav.navigate(Routes.S_REPORTS) }
+                ToolItem(R.drawable.lucide_ic_chart_no_axes_column, tr(R.string.reports), tr(R.string.thisMonthSSalesProductionAndInventory)) { nav.navigate(Routes.S_REPORTS) }
                     .takeIf { role.can(StaffFeature.REPORTS) },
-                ToolItem(R.drawable.lucide_ic_user, "Personal", "Altas, roles y accesos") { nav.navigate(Routes.S_STAFF_MEMBERS) }
+                ToolItem(R.drawable.lucide_ic_user, tr(R.string.staff), tr(R.string.accountsRolesAndAccess)) { nav.navigate(Routes.S_STAFF_MEMBERS) }
                     .takeIf { role.can(StaffFeature.MANAGEMENT) },
-                ToolItem(R.drawable.lucide_ic_box, "Proveedores", null) { nav.navigate(Routes.S_SUPPLIERS) }
+                ToolItem(R.drawable.lucide_ic_box, tr(R.string.suppliers), null) { nav.navigate(Routes.S_SUPPLIERS) }
                     .takeIf { role.can(StaffFeature.MANAGEMENT) },
-                ToolItem(R.drawable.lucide_ic_calendar, "Horarios de atención", "Abrir turnos para reservar") { nav.navigate(Routes.S_SCHEDULE) }
+                ToolItem(R.drawable.lucide_ic_calendar, tr(R.string.openingHours), tr(R.string.openTimeSlotsForBooking)) { nav.navigate(Routes.S_SCHEDULE) }
                     .takeIf { role.can(StaffFeature.MANAGEMENT) },
-                ToolItem(R.drawable.lucide_ic_settings, "Configuración y permisos", null) { nav.navigate(Routes.P_SETTINGS + "?staff=true") },
-                ToolItem(R.drawable.lucide_ic_circle_question_mark, "Ayuda y documentación", null) {
+                ToolItem(R.drawable.lucide_ic_settings, tr(R.string.settingsAndPermissions), null) { nav.navigate(Routes.P_SETTINGS + "?staff=true") },
+                ToolItem(R.drawable.lucide_ic_circle_question_mark, tr(R.string.helpAndDocumentation), null) {
                     nav.navigate(Routes.info(InfoTopic.HELP.name, staff = true))
                 },
-                ToolItem(R.drawable.lucide_ic_user, "Cerrar sesión", null) { vm.clearSession { nav.switchRoot(Routes.AUTH) } },
+                ToolItem(R.drawable.lucide_ic_user, tr(R.string.signOut), null) { vm.clearSession { nav.switchRoot(Routes.AUTH) } },
             )
         VSpace(26.dp)
-        Txt("Gestión", 18, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+        Txt(tr(R.string.management), 18, weight = FontWeight.Bold, color = StaffInk, family = Inter)
         VSpace(12.dp)
         ToolList(management)
         VSpace(28.dp)

@@ -68,8 +68,10 @@ import com.logix.optiflow.presentation.theme.Slate600
 import com.logix.optiflow.presentation.theme.White
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
-private val es = Locale("es", "PE")
+private val es = AppText.locale
 private val Ink = Color(0xFF111827)
 private val SoftPanel = Color(0xFFF4F6FD)
 
@@ -83,9 +85,9 @@ fun BookingScreen(nav: NavController) {
 
     val title =
         when (state.step) {
-            1 -> "Elige una óptica"
-            2 -> "Elige una fecha"
-            else -> "Confirma tu reserva"
+            1 -> tr(R.string.chooseAnOpticalStore)
+            2 -> tr(R.string.chooseADate)
+            else -> tr(R.string.confirmYourBooking)
         }
 
     PatientScreen(
@@ -160,7 +162,7 @@ private fun Stepper(step: Int) {
 
 @Composable
 private fun ColumnScope.StoreStep(state: BookingUiState, vm: BookingViewModel) {
-    Txt("Selecciona dónde quieres atenderte.", 14, color = Slate500, modifier = Modifier.padding(start = 10.dp))
+    Txt(tr(R.string.chooseWhereYouWouldLikeToBeSeen), 14, color = Slate500, modifier = Modifier.padding(start = 10.dp))
     VSpace(20.dp)
     if (state.isLoading && state.stores.isEmpty()) {
         Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
@@ -212,7 +214,7 @@ private fun ColumnScope.StoreStep(state: BookingUiState, vm: BookingViewModel) {
     ErrorBanner(state.errorMessage)
     VSpace(4.dp)
     SolidButton(
-        "Continuar",
+        tr(R.string.continueLabel),
         onClick = vm::continueFromStore,
         radius = 16.dp,
         elevation = 10.dp,
@@ -269,10 +271,10 @@ private fun ColumnScope.DateStep(state: BookingUiState, vm: BookingViewModel) {
         val morning = state.slotsForDate.filter { it.time.hour < 13 }
         val afternoon = state.slotsForDate.filter { it.time.hour >= 13 }
         if (state.slotsForDate.isEmpty()) {
-            Txt("No hay horarios disponibles para este día.", 13, color = Slate500)
+            Txt(tr(R.string.thereAreNoAvailableTimesForThisDay), 13, color = Slate500)
         }
-        SlotGroup("Mañana", morning, state.selectedSlot, vm::selectSlot)
-        SlotGroup("Tarde", afternoon, state.selectedSlot, vm::selectSlot)
+        SlotGroup(tr(R.string.tomorrow), morning, state.selectedSlot, vm::selectSlot)
+        SlotGroup(tr(R.string.afternoon), afternoon, state.selectedSlot, vm::selectSlot)
     }
     VSpace(8.dp)
     Row(
@@ -287,14 +289,14 @@ private fun ColumnScope.DateStep(state: BookingUiState, vm: BookingViewModel) {
         HSpace(14.dp)
         Column {
             val minutes = (state.selectedSlot ?: state.slotsForDate.firstOrNull())?.minutes
-            Txt(minutes?.let { "Duración aproximada: $it min" } ?: "Duración según el horario", 13, weight = FontWeight.Bold, color = DeepNavy)
-            Txt("Llega 10 minutos antes de tu cita.", 12, color = Slate500)
+            Txt(minutes?.let { tr(R.string.approximateDurationMin, it) } ?: tr(R.string.durationAccordingToTheSchedule), 13, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.arrive10MinutesBeforeYourAppointment), 12, color = Slate500)
         }
     }
     VSpace(14.dp)
     ErrorBanner(state.errorMessage)
     VSpace(36.dp)
-    SolidButton("Continuar", onClick = vm::continueFromDate, radius = 16.dp, elevation = 10.dp)
+    SolidButton(tr(R.string.continueLabel), onClick = vm::continueFromDate, radius = 16.dp, elevation = 10.dp)
 }
 
 @Composable
@@ -341,7 +343,7 @@ private fun ColumnScope.ConfirmStep(state: BookingUiState, vm: BookingViewModel,
     val slot = state.selectedSlot
     val dateText =
         slot?.let {
-            it.date.format(DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", es)).replaceFirstChar { c -> c.titlecase(es) } +
+            it.date.format(DateTimeFormatter.ofPattern(tr(R.string.datePatternWeekdayCommaDayMonth), es)).replaceFirstChar { c -> c.titlecase(es) } +
                 " · " + it.label
         }.orEmpty()
     Row(
@@ -355,8 +357,8 @@ private fun ColumnScope.ConfirmStep(state: BookingUiState, vm: BookingViewModel,
         }
         HSpace(14.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Pill("Horario disponible", White, Electric, icon = R.drawable.lucide_ic_check, border = SkyTint, size = 11)
-            Txt("Reserva de cita", 20, weight = FontWeight.ExtraBold, color = DeepNavy)
+            Pill(tr(R.string.availableTime), White, Electric, icon = R.drawable.lucide_ic_check, border = SkyTint, size = 11)
+            Txt(tr(R.string.appointmentBooking), 20, weight = FontWeight.ExtraBold, color = DeepNavy)
             Txt(dateText, 14, color = Slate600)
         }
     }
@@ -372,9 +374,9 @@ private fun ColumnScope.ConfirmStep(state: BookingUiState, vm: BookingViewModel,
         }
         HSpace(12.dp)
         Column {
-            Txt("La óptica asignará el tipo de atención", 13, weight = FontWeight.Bold, color = Ink)
+            Txt(tr(R.string.theOpticalStoreWillAssignTheTypeOf), 13, weight = FontWeight.Bold, color = Ink)
             Txt(
-                "Reservas el horario; la óptica revisará tu necesidad y confirmará el servicio correspondiente.",
+                tr(R.string.youBookTheTimeSlotTheOpticalStore),
                 12,
                 color = Slate600,
                 lineHeight = 18.sp,
@@ -382,21 +384,21 @@ private fun ColumnScope.ConfirmStep(state: BookingUiState, vm: BookingViewModel,
         }
     }
     VSpace(24.dp)
-    Txt("Detalle", 17, weight = FontWeight.Bold, color = DeepNavy)
+    Txt(tr(R.string.details), 17, weight = FontWeight.Bold, color = DeepNavy)
     VSpace(10.dp)
     Column(Modifier.fillMaxWidth().card(radius = 16.dp, border = Lavender).padding(horizontal = 14.dp)) {
         val store = state.selectedStore
-        ConfirmRow(R.drawable.lucide_ic_map_pin, "Sucursal", store?.name ?: "—")
+        ConfirmRow(R.drawable.lucide_ic_map_pin, tr(R.string.branch), store?.name ?: "—")
         Divider(Lavender)
-        ConfirmRow(R.drawable.lucide_ic_user_round, "Paciente", state.patientName)
+        ConfirmRow(R.drawable.lucide_ic_user_round, tr(R.string.patient), state.patientName)
         Divider(Lavender)
-        ConfirmRow(R.drawable.lucide_ic_chart_pie, "Duración", state.selectedSlot?.let { "${it.minutes} minutos" } ?: "—")
+        ConfirmRow(R.drawable.lucide_ic_chart_pie, tr(R.string.duration), state.selectedSlot?.let { tr(R.string.durationMinutes, it.minutes) } ?: "—")
     }
     VSpace(22.dp)
     ErrorBanner(state.errorMessage)
     VSpace(10.dp)
     SolidButton(
-        "Reservar cita",
+        tr(R.string.bookAppointment),
         onClick = { vm.confirm(onBooked) },
         radius = 16.dp,
         elevation = 10.dp,
@@ -432,7 +434,7 @@ private fun ColumnScope.DoneStep(state: BookingUiState, onAppointments: () -> Un
     }
     VSpace(36.dp)
     Txt(
-        "RESERVA ENVIADA",
+        tr(R.string.bookingSent),
         11,
         weight = FontWeight.Bold,
         color = Electric,
@@ -441,7 +443,7 @@ private fun ColumnScope.DoneStep(state: BookingUiState, onAppointments: () -> Un
     )
     VSpace(10.dp)
     Txt(
-        "Tu horario fue reservado",
+        tr(R.string.yourTimeSlotWasBooked),
         24,
         weight = FontWeight.Bold,
         color = Ink,
@@ -450,9 +452,9 @@ private fun ColumnScope.DoneStep(state: BookingUiState, onAppointments: () -> Un
     VSpace(10.dp)
     Txt(
         if (state.confirmed) {
-            "Te esperamos en la óptica. Llega 10 minutos antes de tu cita."
+            tr(R.string.weLookForwardToSeeingYouArrive10)
         } else {
-            "La óptica revisará la solicitud y te notificará el tipo de atención."
+            tr(R.string.theOpticalStoreWillReviewYourRequestAnd)
         },
         14,
         color = Slate500,
@@ -484,7 +486,7 @@ private fun ColumnScope.DoneStep(state: BookingUiState, onAppointments: () -> Un
         HSpace(14.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Pill(
-                if (state.confirmed) "Confirmada" else "Pendiente de confirmación",
+                if (state.confirmed) tr(R.string.confirmed) else tr(R.string.awaitingConfirmation),
                 Color(0xFFEEF2FF),
                 Electric,
                 icon = if (state.confirmed) R.drawable.lucide_ic_check else R.drawable.lucide_ic_clock,
@@ -492,17 +494,17 @@ private fun ColumnScope.DoneStep(state: BookingUiState, onAppointments: () -> Un
                 weight = FontWeight.Medium,
                 padding = PaddingValues(horizontal = 10.dp, vertical = 3.dp),
             )
-            Txt("${slot?.label ?: ""} · Cita en óptica", 14, weight = FontWeight.Bold, color = Ink)
+            Txt(tr(R.string.appointmentAtTheOpticalStore, slot?.label ?: ""), 14, weight = FontWeight.Bold, color = Ink)
             Txt(state.selectedStore?.name.orEmpty(), 11, color = Slate500, maxLines = 1)
         }
     }
     VSpace(26.dp)
     Box(Modifier.padding(horizontal = 20.dp)) {
-        SolidButton("Ver mis citas", onClick = onAppointments, radius = 14.dp, elevation = 10.dp, fontSize = 15)
+        SolidButton(tr(R.string.viewMyAppointments), onClick = onAppointments, radius = 14.dp, elevation = 10.dp, fontSize = 15)
     }
     VSpace(18.dp)
     Txt(
-        "Volver al inicio",
+        tr(R.string.backToHome),
         14,
         weight = FontWeight.Bold,
         color = Electric,

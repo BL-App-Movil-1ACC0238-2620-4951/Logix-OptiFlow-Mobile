@@ -56,8 +56,9 @@ import com.logix.optiflow.presentation.theme.StaffAccent
 import com.logix.optiflow.presentation.theme.StaffBorder
 import com.logix.optiflow.presentation.theme.StaffInk
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
-private val stepLabels = listOf("Examen", "Antecedentes", "Receta")
+private val stepLabels = listOf(tr(R.string.examination), tr(R.string.medicalHistory), tr(R.string.prescription))
 
 /** Atención clínica real de una cita: examen, antecedentes y receta; al final la cita queda completada. */
 @Composable
@@ -72,17 +73,17 @@ fun ClinicalCareScreen(nav: NavController, patientId: String) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Atención clínica", onBack = { onBack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.clinicalCare), onBack = { onBack() }) },
     ) {
         VSpace(16.dp)
         CareHero(state)
         VSpace(18.dp)
         when {
-            state.isLoading -> CenteredNote("Cargando la ficha de la cita...")
+            state.isLoading -> CenteredNote(tr(R.string.loadingAppointmentDetails))
             state.loadError != null -> {
                 CenteredNote(state.loadError!!)
                 VSpace(14.dp)
-                StaffButton("Reintentar", { vm.load() }, R.drawable.lucide_ic_clock)
+                StaffButton(tr(R.string.retry), { vm.load() }, R.drawable.lucide_ic_clock)
             }
             else -> {
                 if (state.step != CareStep.DONE) {
@@ -115,7 +116,7 @@ private fun CareHero(state: ClinicalCareUiState) {
             LIcon(R.drawable.lucide_ic_clock, White, 14.dp)
             HSpace(6.dp)
             Txt(
-                if (state.step == CareStep.DONE) "Atención finalizada" else "Atención en curso",
+                if (state.step == CareStep.DONE) tr(R.string.consultationCompleted) else tr(R.string.consultationInProgress),
                 10,
                 weight = FontWeight.SemiBold,
                 color = White,
@@ -126,11 +127,11 @@ private fun CareHero(state: ClinicalCareUiState) {
         }
         VSpace(16.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            StaffInitials(initialsOf(state.patientName.ifBlank { "Paciente" }), size = 40.dp)
+            StaffInitials(initialsOf(state.patientName.ifBlank { tr(R.string.patient) }), size = 40.dp)
             HSpace(12.dp)
             Column {
-                Txt(state.patientName.ifBlank { "Paciente" }, 14, color = White, family = Inter)
-                Txt("Evaluación visual", 9, color = Slate300, family = Inter)
+                Txt(state.patientName.ifBlank { tr(R.string.patient) }, 14, color = White, family = Inter)
+                Txt(tr(R.string.eyeExamination), 9, color = Slate300, family = Inter)
             }
         }
     }
@@ -165,20 +166,20 @@ private fun StepIndicator(current: Int) {
 
 @Composable
 private fun ExaminationStep(state: ClinicalCareUiState, vm: ClinicalCareViewModel) {
-    StepTitle("Registrar examen", "Abre la ficha clínica de esta cita con lo observado en la consulta.")
+    StepTitle(tr(R.string.recordExamination), tr(R.string.openThisAppointmentSClinicalRecordWithThe))
     VSpace(14.dp)
-    StaffLabel("Observaciones", "${state.observations.length}/500")
+    StaffLabel(tr(R.string.notes), "${state.observations.length}/500")
     VSpace(8.dp)
     StaffInput(
         state.observations,
         vm::onObservationsChange,
-        "Motivo de consulta, agudeza visual, hallazgos...",
+        tr(R.string.reasonForVisitVisualAcuityFindings),
         height = 120.dp,
         singleLine = false,
     )
     VSpace(20.dp)
     StaffButton(
-        if (state.isSaving) "Guardando..." else "Registrar examen",
+        if (state.isSaving) tr(R.string.saving) else tr(R.string.recordExamination),
         { vm.saveExamination() },
         R.drawable.lucide_ic_check,
     )
@@ -186,36 +187,36 @@ private fun ExaminationStep(state: ClinicalCareUiState, vm: ClinicalCareViewMode
 
 @Composable
 private fun HistoryStep(state: ClinicalCareUiState, vm: ClinicalCareViewModel) {
-    StepTitle("Antecedentes médicos", "Sepáralos con comas. Puedes dejar vacío lo que no aplique.")
+    StepTitle(tr(R.string.medicalHistory2), tr(R.string.separateItemsWithCommasLeaveAnythingThatDoes))
     if (state.observations.isNotBlank()) {
         VSpace(12.dp)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(StaffSoft).padding(12.dp)) {
-            Txt("OBSERVACIONES DEL EXAMEN", 8, color = StaffAccent, family = Inter, letterSpacing = 1.sp)
+            Txt(tr(R.string.examinationNotes), 8, color = StaffAccent, family = Inter, letterSpacing = 1.sp)
             VSpace(4.dp)
             Txt(state.observations, 12, color = StaffInk, family = Inter)
         }
     }
     VSpace(16.dp)
-    StaffLabel("Alergias")
+    StaffLabel(tr(R.string.allergies))
     VSpace(8.dp)
-    StaffInput(state.allergies, vm::onAllergiesChange, "Penicilina, polen")
+    StaffInput(state.allergies, vm::onAllergiesChange, tr(R.string.penicillinPollen))
     VSpace(16.dp)
-    StaffLabel("Enfermedades previas")
+    StaffLabel(tr(R.string.previousConditions))
     VSpace(8.dp)
-    StaffInput(state.previousConditions, vm::onPreviousConditionsChange, "Diabetes, hipertensión")
+    StaffInput(state.previousConditions, vm::onPreviousConditionsChange, tr(R.string.diabetesHighBloodPressure))
     VSpace(16.dp)
-    StaffLabel("Antecedentes oculares familiares", "${state.familyHistory.length}/1000")
+    StaffLabel(tr(R.string.familyEyeHistory), "${state.familyHistory.length}/1000")
     VSpace(8.dp)
     StaffInput(
         state.familyHistory,
         vm::onFamilyHistoryChange,
-        "Glaucoma en la madre, miopía alta en el padre...",
+        tr(R.string.motherWithGlaucomaFatherWithHighMyopia),
         height = 96.dp,
         singleLine = false,
     )
     VSpace(20.dp)
     StaffButton(
-        if (state.isSaving) "Guardando..." else "Guardar antecedentes",
+        if (state.isSaving) tr(R.string.saving) else tr(R.string.saveMedicalHistory),
         { vm.saveHistory() },
         R.drawable.lucide_ic_chevron_right,
     )
@@ -224,12 +225,12 @@ private fun HistoryStep(state: ClinicalCareUiState, vm: ClinicalCareViewModel) {
 @Composable
 private fun PrescriptionStep(state: ClinicalCareUiState, vm: ClinicalCareViewModel, onCompleted: () -> Unit) {
     val form = state.prescription
-    StepTitle("Receta óptica", "Esfera y cilindro en dioptrías (ej. -1.75); eje en grados de 0 a 180.")
+    StepTitle(tr(R.string.opticalPrescription), tr(R.string.sphereAndCylinderInDioptersEG1))
     VSpace(14.dp)
     Column(Modifier.fillMaxWidth().staffCard().padding(14.dp)) {
         Row(Modifier.fillMaxWidth()) {
             HSpace(34.dp)
-            listOf("Esfera", "Cilindro", "Eje").forEach {
+            listOf(tr(R.string.sphere), tr(R.string.cylinder), tr(R.string.axis)).forEach {
                 Txt(it, 10, color = Slate400, family = Inter, align = TextAlign.Center, modifier = Modifier.weight(1f))
             }
         }
@@ -255,30 +256,30 @@ private fun PrescriptionStep(state: ClinicalCareUiState, vm: ClinicalCareViewMod
         )
     }
     VSpace(16.dp)
-    StaffLabel("Adición (cerca)", "Opcional · 0 a 4")
+    StaffLabel(tr(R.string.additionNear), tr(R.string.optional0To4))
     VSpace(8.dp)
     StaffInput(form.addition, { vm.onPrescriptionChange(form.copy(addition = it.take(6))) }, "2.00", keyboardType = KeyboardType.Number)
     VSpace(16.dp)
-    StaffLabel("Tratamiento", "Opcional")
+    StaffLabel(tr(R.string.treatment), tr(R.string.optional))
     VSpace(8.dp)
-    StaffInput(form.treatment, { vm.onPrescriptionChange(form.copy(treatment = it.take(255))) }, "Antirreflejo, filtro de luz azul")
+    StaffInput(form.treatment, { vm.onPrescriptionChange(form.copy(treatment = it.take(255))) }, tr(R.string.antiReflectiveBlueLightFilter))
     VSpace(16.dp)
-    StaffLabel("Tipo de montura recomendada", "Opcional")
+    StaffLabel(tr(R.string.recommendedFrameType), tr(R.string.optional))
     VSpace(8.dp)
     StaffInput(
         form.recommendedFrameType,
         { vm.onPrescriptionChange(form.copy(recommendedFrameType = it.take(255))) },
-        "Completa de acetato",
+        tr(R.string.fullAcetate),
     )
     VSpace(20.dp)
     StaffButton(
-        if (state.isSaving) "Guardando..." else "Guardar receta y finalizar",
+        if (state.isSaving) tr(R.string.saving) else tr(R.string.savePrescriptionAndFinish),
         { vm.savePrescriptionAndFinish(onCompleted) },
         R.drawable.lucide_ic_check,
     )
     VSpace(10.dp)
     StaffButton(
-        "Volver a antecedentes",
+        tr(R.string.backToMedicalHistory),
         { vm.back() },
         background = White,
         contentColor = StaffInk,
@@ -314,10 +315,10 @@ private fun DoneStep(onRecord: () -> Unit, onAgenda: () -> Unit) {
             LIcon(R.drawable.lucide_ic_check, White, 24.dp)
         }
         VSpace(12.dp)
-        Txt("Atención finalizada", 16, weight = FontWeight.Bold, color = Emerald700, family = Inter)
+        Txt(tr(R.string.consultationCompleted), 16, weight = FontWeight.Bold, color = Emerald700, family = Inter)
         VSpace(6.dp)
         Txt(
-            "La ficha clínica y la receta quedaron guardadas y la cita figura como completada.",
+            tr(R.string.theClinicalRecordAndPrescriptionWereSavedAnd),
             12,
             color = StaffInk,
             family = Inter,
@@ -325,9 +326,9 @@ private fun DoneStep(onRecord: () -> Unit, onAgenda: () -> Unit) {
         )
     }
     VSpace(18.dp)
-    StaffButton("Ver ficha del paciente", onRecord, R.drawable.lucide_ic_user)
+    StaffButton(tr(R.string.viewPatientRecord), onRecord, R.drawable.lucide_ic_user)
     VSpace(10.dp)
-    StaffButton("Volver a la agenda", onAgenda, R.drawable.lucide_ic_calendar, background = White, contentColor = StaffInk, border = StaffBorder)
+    StaffButton(tr(R.string.backToAgenda), onAgenda, R.drawable.lucide_ic_calendar, background = White, contentColor = StaffInk, border = StaffBorder)
 }
 
 @Composable

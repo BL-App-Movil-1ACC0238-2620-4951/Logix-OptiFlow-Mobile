@@ -16,6 +16,8 @@ import com.logix.optiflow.domain.repository.searchbooking.PatientRepository
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 @Singleton
 class PatientRepositoryImpl @Inject constructor(
@@ -114,7 +116,7 @@ class PatientRepositoryImpl @Inject constructor(
         birthDate: String?,
     ): Result<Patient> =
         safeApiCall {
-            val session = checkNotNull(sessionStore.read()) { "Inicia sesión para editar tu perfil." }
+            val session = checkNotNull(sessionStore.read()) { tr(R.string.signInToEditYourProfile) }
             val patient =
                 api.updatePatientProfile(
                     session.patientId,

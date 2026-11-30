@@ -51,12 +51,13 @@ import com.logix.optiflow.presentation.theme.StaffAccent
 import com.logix.optiflow.presentation.theme.StaffBorder
 import com.logix.optiflow.presentation.theme.StaffInk
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 private fun methodLabel(raw: String?): String =
     when (raw) {
-        "CASH" -> "Efectivo"
-        "CARD" -> "Tarjeta"
-        "YAPE" -> "Yape"
+        "CASH" -> tr(R.string.cash)
+        "CARD" -> tr(R.string.card)
+        "YAPE" -> tr(R.string.yape)
         null -> "—"
         else -> raw
     }
@@ -74,7 +75,7 @@ fun SaleScreen(nav: NavController, patientId: String) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar(if (sale?.status == SaleStatus.CLOSED) "Venta confirmada" else "Venta", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(if (sale?.status == SaleStatus.CLOSED) tr(R.string.saleConfirmed) else tr(R.string.sale), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         Row(
@@ -84,13 +85,13 @@ fun SaleScreen(nav: NavController, patientId: String) {
             StaffInitials(patient?.initials ?: "—", size = 42.dp, fontSize = 13)
             HSpace(12.dp)
             Column(Modifier.weight(1f)) {
-                Txt("Paciente", 9, color = StaffInk, family = Inter)
-                Txt(patient?.name ?: "Paciente", 12, color = StaffInk, family = Inter)
+                Txt(tr(R.string.patient), 9, color = StaffInk, family = Inter)
+                Txt(patient?.name ?: tr(R.string.patient), 12, color = StaffInk, family = Inter)
             }
         }
         VSpace(20.dp)
         if (state.isLoading) {
-            Txt("Cargando…", 12, color = Slate400, family = Inter)
+            Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
         } else if (sale != null) {
             if (sale.status == SaleStatus.CLOSED) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -98,58 +99,58 @@ fun SaleScreen(nav: NavController, patientId: String) {
                         LIcon(R.drawable.lucide_ic_check, White, 34.dp)
                     }
                     VSpace(12.dp)
-                    Txt("Venta confirmada", 22, color = StaffInk, family = Inter)
+                    Txt(tr(R.string.saleConfirmed), 22, color = StaffInk, family = Inter)
                     VSpace(6.dp)
-                    Txt("Se emitió la boleta y se generó la orden de trabajo.", 12, color = Slate400, family = Inter)
+                    Txt(tr(R.string.theReceiptWasIssuedAndTheWorkOrder), 12, color = Slate400, family = Inter)
                 }
                 VSpace(20.dp)
                 Column(Modifier.fillMaxWidth().staffCard(radius = 20.dp, border = Lavender).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    KeyValueRow("Boleta", sale.receiptNumber ?: "—", 11, 11)
+                    KeyValueRow(tr(R.string.receipt), sale.receiptNumber ?: "—", 11, 11)
                     Divider(Lavender)
-                    KeyValueRow("Total", soles(sale.amount ?: quotation?.total ?: 0.0), 11, 11)
+                    KeyValueRow(tr(R.string.total), soles(sale.amount ?: quotation?.total ?: 0.0), 11, 11)
                     Divider(Lavender)
-                    KeyValueRow("Pago", methodLabel(sale.paymentMethod), 11, 11)
+                    KeyValueRow(tr(R.string.payment), methodLabel(sale.paymentMethod), 11, 11)
                 }
                 VSpace(24.dp)
-                StaffButton("Volver al inicio", { nav.goStaffTab(StaffTab.HOME) })
+                StaffButton(tr(R.string.backToHome), { nav.goStaffTab(StaffTab.HOME) })
             } else {
-                Txt("Resumen", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+                Txt(tr(R.string.summary), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
                 VSpace(10.dp)
                 Column(Modifier.fillMaxWidth().staffCard().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     quotation?.items?.forEach { KeyValueRow(it.description, soles(it.unitPrice * it.quantity), 11, 11) }
-                    quotation?.discount?.let { KeyValueRow("Descuento", "-${soles(it.amount)}", 11, 11) }
+                    quotation?.discount?.let { KeyValueRow(tr(R.string.discount), "-${soles(it.amount)}", 11, 11) }
                     Divider(Lavender, thickness = 2.dp)
                     Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                        Txt("Total", 16, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
+                        Txt(tr(R.string.total), 16, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
                         Txt(quotation?.let { soles(it.total) } ?: "—", 16, color = StaffInk, family = Inter)
                     }
                 }
                 VSpace(18.dp)
                 if (sale.status == SaleStatus.PAID) {
-                    SaleNotice("Pagada con ${methodLabel(sale.paymentMethod).lowercase()}. Cierra la venta para emitir la boleta.", Emerald50, Emerald700)
+                    SaleNotice(tr(R.string.paidWithCloseTheSaleToIssueThe, methodLabel(sale.paymentMethod).lowercase()), Emerald50, Emerald700)
                     VSpace(16.dp)
-                    StaffButton(if (state.isSaving) "Cerrando…" else "Cerrar venta y emitir boleta", { vm.closePaidSale() })
+                    StaffButton(if (state.isSaving) tr(R.string.closing) else tr(R.string.closeSaleAndIssueReceipt), { vm.closePaidSale() })
                 } else {
                     if (sale.paymentStatus == "REJECTED") {
-                        SaleNotice("El último pago con tarjeta o Yape fue rechazado.", ErrorBg, ErrorRed)
+                        SaleNotice(tr(R.string.theLastCardOrYapePaymentWasDeclined), ErrorBg, ErrorRed)
                         VSpace(12.dp)
                     }
-                    Txt("Pendiente de pago", 13, color = StaffAccent, family = Inter)
+                    Txt(tr(R.string.awaitingPayment), 13, color = StaffAccent, family = Inter)
                     VSpace(12.dp)
                     StaffButton(
-                        if (state.isSaving) "Registrando…" else "Cobrar ${quotation?.let { soles(it.total) } ?: ""} en efectivo",
+                        if (state.isSaving) tr(R.string.registering) else tr(R.string.collectInCash, quotation?.let { soles(it.total) } ?: ""),
                         { vm.payCashAndClose() },
                         R.drawable.lucide_ic_credit_card,
                     )
                     VSpace(12.dp)
                     Txt(
-                        "Para pagar con tarjeta o Yape, el paciente entra a Mis compras en su app y toca Pagar.",
+                        tr(R.string.toPayByCardOrYapeThePatient),
                         11,
                         color = Slate400,
                         family = Inter,
                     )
                     VSpace(12.dp)
-                    StaffButton("Actualizar estado del pago", { vm.refresh() }, background = White, contentColor = StaffInk, border = StaffBorder)
+                    StaffButton(tr(R.string.refreshPaymentStatus), { vm.refresh() }, background = White, contentColor = StaffInk, border = StaffBorder)
                 }
             }
         }

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 /** El backend acepta de 1 a 1000 unidades por reposición. */
 const val MAX_REPLENISHMENT = 1000
@@ -74,7 +76,7 @@ class ReplenishViewModel @Inject constructor(
                             suppliers = supplierList,
                             sku = it.sku ?: frames.firstOrNull()?.sku,
                             supplierId = supplierList.firstOrNull()?.id,
-                            errorMessage = if (supplierList.isEmpty()) "No hay proveedores registrados." else null,
+                            errorMessage = if (supplierList.isEmpty()) tr(R.string.thereAreNoRegisteredSuppliers) else null,
                         )
                     }
                 }
@@ -96,7 +98,7 @@ class ReplenishViewModel @Inject constructor(
         val sku = state.sku
         val supplierId = state.supplierId
         if (sku == null || supplierId == null) {
-            _uiState.update { it.copy(errorMessage = "Elige la montura y el proveedor.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.chooseTheFrameAndSupplier)) }
             return
         }
         if (state.isSaving) return

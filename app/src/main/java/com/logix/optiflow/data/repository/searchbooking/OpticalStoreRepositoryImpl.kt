@@ -13,6 +13,8 @@ import com.logix.optiflow.domain.repository.searchbooking.OpticalStoreRepository
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 @Singleton
 class OpticalStoreRepositoryImpl @Inject constructor(
@@ -80,6 +82,6 @@ class OpticalStoreRepositoryImpl @Inject constructor(
         safeApiCall { api.saveFavoriteStore(patientId, SaveFavoriteStoreRequest(opticalStoreId)) }
 
     private companion object {
-        const val NO_RESULTS_MESSAGE = "No se encontraron ópticas con esos criterios."
+        val NO_RESULTS_MESSAGE: String get() = tr(R.string.noStoresWereFoundWithThoseCriteria)
     }
 }

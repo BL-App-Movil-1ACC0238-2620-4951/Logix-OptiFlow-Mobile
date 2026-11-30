@@ -16,9 +16,12 @@ import com.logix.optiflow.domain.model.STORE_ZONE
 import com.logix.optiflow.presentation.shared.OfflineViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 private val SAVED_AT: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.forLanguageTag("es-PE")).withZone(STORE_ZONE)
+    DateTimeFormatter.ofPattern("d MMM, HH:mm", AppText.locale).withZone(STORE_ZONE)
 
 /** Aviso de que no hay conexión y se muestran los datos guardados, con la fecha de su última actualización. */
 @Composable
@@ -27,7 +30,7 @@ fun OfflineBanner() {
     val savedAt by vm.savedDataFrom.collectAsState()
     val date = savedAt ?: return
     Txt(
-        "Sin conexión · datos actualizados el ${SAVED_AT.format(date).replace(".", "")}",
+        tr(R.string.offlineDataUpdatedOn, SAVED_AT.format(date).replace(".", "")),
         12,
         weight = FontWeight.SemiBold,
         color = Color.White,

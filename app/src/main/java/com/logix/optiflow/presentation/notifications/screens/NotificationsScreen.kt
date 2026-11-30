@@ -64,6 +64,7 @@ import com.logix.optiflow.presentation.theme.Slate300
 import com.logix.optiflow.presentation.theme.Slate400
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 @Composable
 fun NotificationsScreen(nav: NavController) {
@@ -79,7 +80,7 @@ fun NotificationsScreen(nav: NavController) {
     PatientScreen(
         nav = nav,
         tab = null,
-        topBar = { PatientDarkTopBar("Notificaciones", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.notifications), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -89,7 +90,7 @@ fun NotificationsScreen(nav: NavController) {
         ) {
             VSpace(16.dp)
             Txt(
-                "Marcar leídas",
+                tr(R.string.markAsRead),
                 12,
                 weight = FontWeight.Bold,
                 color = Electric,
@@ -131,7 +132,7 @@ fun NotificationsScreen(nav: NavController) {
             }
             if (!state.isLoading && state.errorMessage == null && state.sections.isEmpty()) {
                 Txt(
-                    "No tienes notificaciones por ahora.",
+                    tr(R.string.youHaveNoNotificationsYet),
                     13,
                     color = Slate500,
                     align = TextAlign.Center,
@@ -175,7 +176,7 @@ private fun SurveyDialog(
                 .background(White)
                 .padding(20.dp),
         ) {
-            Txt("Encuesta de satisfacción", 17, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.satisfactionSurvey), 17, weight = FontWeight.Bold, color = DeepNavy)
             VSpace(6.dp)
             Txt(title, 13, color = Slate500)
             VSpace(14.dp)
@@ -197,7 +198,7 @@ private fun SurveyDialog(
                     .border(1.dp, SkyTint, RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                if (comment.isEmpty()) Txt("Cuéntanos más (opcional)", 13, color = Slate400)
+                if (comment.isEmpty()) Txt(tr(R.string.tellUsMoreOptional), 13, color = Slate400)
                 BasicTextField(
                     value = comment,
                     onValueChange = { if (it.length <= 500) comment = it },
@@ -207,10 +208,10 @@ private fun SurveyDialog(
             }
             VSpace(16.dp)
             SolidButton(
-                text = if (sending) "Enviando..." else "Enviar respuesta",
+                text = if (sending) tr(R.string.sending) else tr(R.string.submitResponse),
                 onClick = {
                     if (rating == 0) {
-                        Toast.makeText(context, "Elige de 1 a 5 estrellas", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, tr(R.string.choose1To5Stars), Toast.LENGTH_SHORT).show()
                     } else if (!sending) {
                         sending = true
                         onSend(rating, comment) { error ->
@@ -251,7 +252,7 @@ private fun NotificationRow(row: NotificationRowUi, onClick: () -> Unit) {
                 if (row.item.type == NotificationType.SURVEY) {
                     val rating = row.item.surveyRating
                     Txt(
-                        if (rating != null) "Respondiste con $rating de 5 estrellas" else "Toca para responder",
+                        if (rating != null) tr(R.string.youRatedOutOf5Stars, rating) else tr(R.string.tapToRespond),
                         11,
                         weight = FontWeight.SemiBold,
                         color = Electric,

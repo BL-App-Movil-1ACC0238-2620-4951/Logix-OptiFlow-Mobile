@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 enum class CareStep { EXAMINATION, HISTORY, PRESCRIPTION, DONE }
 
@@ -95,12 +98,12 @@ class ClinicalCareViewModel @Inject constructor(
         val appointment = appointmentId
         val patient = patientId
         if (appointment == null || patient == null) {
-            _uiState.update { it.copy(isLoading = false, loadError = "No se encontró la cita.") }
+            _uiState.update { it.copy(isLoading = false, loadError = tr(R.string.theAppointmentWasNotFound)) }
             return
         }
         _uiState.update { it.copy(isLoading = true, loadError = null) }
         viewModelScope.launch {
-            val name = patientRepository.getPatient(patient).getOrNull()?.name ?: "Paciente"
+            val name = patientRepository.getPatient(patient).getOrNull()?.name ?: tr(R.string.patient)
             val found = getPatientAppointments(patient).getOrNull()?.firstOrNull { it.id == appointment }
             val records = getPatientRecords(patient)
             if (records.isFailure) {
@@ -113,12 +116,12 @@ class ClinicalCareViewModel @Inject constructor(
                 found?.let {
                     val start = it.startDateTime.atZone(STORE_ZONE)
                     val day =
-                        if (start.toLocalDate() == LocalDate.now(STORE_ZONE)) "Hoy" else DAY_FORMAT.format(start)
+                        if (start.toLocalDate() == LocalDate.now(STORE_ZONE)) tr(R.string.today) else DAY_FORMAT.format(start)
                     "$day · ${TIME_FORMAT.format(start)}"
                 }.orEmpty()
             _uiState.update { it.copy(isLoading = false, patientName = name, appointmentLabel = label) }
             if (found?.status == "CANCELLED") {
-                _uiState.update { it.copy(loadError = "La cita fue cancelada; no se puede atender.") }
+                _uiState.update { it.copy(loadError = tr(R.string.theAppointmentWasCancelledItCannotBe)) }
                 return@launch
             }
             records.getOrNull()?.firstOrNull { it.appointmentId == appointment }?.let { record ->
@@ -213,8 +216,8 @@ class ClinicalCareViewModel @Inject constructor(
         val invalid =
             listOf(allergies, conditions).firstNotNullOfOrNull { items ->
                 when {
-                    items.size > MAX_ITEMS -> "Ingresa como máximo $MAX_ITEMS elementos por campo."
-                    items.any { it.length > MAX_ITEM_LENGTH } -> "Cada elemento puede tener hasta $MAX_ITEM_LENGTH caracteres."
+                    items.size > MAX_ITEMS -> tr(R.string.enterAtMost1ItemsPerField, MAX_ITEMS)
+                    items.any { it.length > MAX_ITEM_LENGTH } -> tr(R.string.eachItemCanHaveUpTo1, MAX_ITEM_LENGTH)
                     else -> null
                 }
             }
@@ -264,7 +267,7 @@ class ClinicalCareViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = "La receta se guardó, pero no se pudo cerrar la cita: ${error.toUserMessage()}",
+                            errorMessage = tr(R.string.thePrescriptionWasSavedButTheAppointmentCould, error.toUserMessage()),
                         )
                     }
                 }
@@ -276,7 +279,7 @@ class ClinicalCareViewModel @Inject constructor(
         const val MAX_FAMILY_HISTORY = 1000
         const val MAX_ITEMS = 20
         const val MAX_ITEM_LENGTH = 100
-        val ES = Locale("es", "PE")
+        val ES = AppText.locale
         val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", ES)
     }
@@ -311,32 +314,32 @@ private fun PrescriptionForm.toPrescription(): Result<OpticalPrescription> =
         fun diopters(value: String, label: String, limit: Double): Double {
             val number =
                 value.trim().replace(',', '.').removePrefix("+").toDoubleOrNull()
-                    ?: error("Ingresa $label.")
-            require(number in -limit..limit) { "${label.cap()} debe estar entre -${limit.toInt()} y ${limit.toInt()}." }
+                    ?: error(tr(R.string.enter1, label))
+            require(number in -limit..limit) { tr(R.string.n1MustBeBetween2And3, label.cap(), limit.toInt(), limit.toInt()) }
             return number
         }
 
         fun axis(value: String, label: String): Int {
-            val number = value.trim().toIntOrNull() ?: error("Ingresa $label.")
-            require(number in 0..180) { "${label.cap()} debe estar entre 0 y 180 grados." }
+            val number = value.trim().toIntOrNull() ?: error(tr(R.string.enter1, label))
+            require(number in 0..180) { tr(R.string.n1MustBeBetween0And180, label.cap()) }
             return number
         }
         val add =
             addition.trim().takeIf { it.isNotEmpty() }?.let {
-                val number = it.replace(',', '.').removePrefix("+").toDoubleOrNull() ?: error("La adición no es válida.")
-                require(number in 0.0..4.0) { "La adición debe estar entre 0 y 4." }
+                val number = it.replace(',', '.').removePrefix("+").toDoubleOrNull() ?: error(tr(R.string.theAdditionIsNotValid))
+                require(number in 0.0..4.0) { tr(R.string.theAdditionMustBeBetween0And) }
                 number
             }
         require(treatment.length <= 255 && recommendedFrameType.length <= 255) {
-            "El tratamiento y la montura pueden tener hasta 255 caracteres."
+            tr(R.string.theTreatmentAndTheFrameCanHave)
         }
         OpticalPrescription(
-            sphereOD = diopters(sphereOD, "la esfera del OD", 30.0),
-            cylinderOD = diopters(cylinderOD, "el cilindro del OD", 10.0),
-            axisOD = axis(axisOD, "el eje del OD"),
-            sphereOS = diopters(sphereOS, "la esfera del OI", 30.0),
-            cylinderOS = diopters(cylinderOS, "el cilindro del OI", 10.0),
-            axisOS = axis(axisOS, "el eje del OI"),
+            sphereOD = diopters(sphereOD, tr(R.string.theOdSphere), 30.0),
+            cylinderOD = diopters(cylinderOD, tr(R.string.theOdCylinder), 10.0),
+            axisOD = axis(axisOD, tr(R.string.theOdAxis)),
+            sphereOS = diopters(sphereOS, tr(R.string.theOsSphere), 30.0),
+            cylinderOS = diopters(cylinderOS, tr(R.string.theOsCylinder), 10.0),
+            axisOS = axis(axisOS, tr(R.string.theOsAxis)),
             addition = add,
             treatment = treatment.trim().ifBlank { null },
             recommendedFrameType = recommendedFrameType.trim().ifBlank { null },

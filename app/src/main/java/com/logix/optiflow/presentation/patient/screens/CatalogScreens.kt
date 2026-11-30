@@ -102,6 +102,7 @@ import com.logix.optiflow.presentation.theme.Slate400
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.Teal700
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 private val FrameBorder = Color(0xFF9AA8C7)
 private val Ink = Color(0xFF111827)
@@ -111,7 +112,7 @@ fun CatalogScreen(nav: NavController, vm: CatalogViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
-    val catalogFilters = listOf("Todos", "Favoritos") + state.shapes
+    val catalogFilters = listOf(tr(R.string.all2), tr(R.string.favorites)) + state.shapes
     val frames =
         state.frames
             .filter {
@@ -127,7 +128,7 @@ fun CatalogScreen(nav: NavController, vm: CatalogViewModel = hiltViewModel()) {
         nav = nav,
         tab = PatientTab.SEARCH,
         topBar = {
-            PatientLightTopBar("Explorar Monturas", onBack = { nav.popBackStack() }) {
+            PatientLightTopBar(tr(R.string.exploreFrames), onBack = { nav.popBackStack() }) {
                 BellButton(onClick = { nav.navigate(Routes.P_NOTIFICATIONS) })
             }
         },
@@ -139,7 +140,7 @@ fun CatalogScreen(nav: NavController, vm: CatalogViewModel = hiltViewModel()) {
                 .padding(horizontal = 20.dp),
         ) {
             VSpace(4.dp)
-            SearchField(query, { query = it }, "Buscar armazón, estilo...")
+            SearchField(query, { query = it }, tr(R.string.searchFramesStyle))
             VSpace(20.dp)
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
@@ -173,9 +174,9 @@ fun CatalogScreen(nav: NavController, vm: CatalogViewModel = hiltViewModel()) {
                 IconTile(R.drawable.lucide_ic_star, White, Electric, size = 42.dp, iconSize = 22.dp, radius = 12.dp)
                 HSpace(14.dp)
                 Column {
-                    Txt("Encuentra tu estilo", 13, weight = FontWeight.Bold, color = DeepNavy)
+                    Txt(tr(R.string.findYourStyle), 13, weight = FontWeight.Bold, color = DeepNavy)
                     Txt(
-                        "Selecciona una montura y te mostraremos qué ópticas cercanas la tienen.",
+                        tr(R.string.selectAFrameToSeeWhichNearbyOptical),
                         11,
                         color = Slate500,
                         lineHeight = 15.sp,
@@ -186,10 +187,10 @@ fun CatalogScreen(nav: NavController, vm: CatalogViewModel = hiltViewModel()) {
             if (frames.isEmpty()) {
                 Txt(
                     when {
-                        state.isLoading -> "Cargando monturas..."
+                        state.isLoading -> tr(R.string.loadingFrames)
                         state.errorMessage != null -> state.errorMessage.orEmpty()
-                        filter == 1 -> "Aún no tienes monturas favoritas. Toca el corazón en una montura para guardarla."
-                        else -> "No hay monturas en esta categoría por ahora."
+                        filter == 1 -> tr(R.string.youHaveNoFavoriteFramesYetTapThe)
+                        else -> tr(R.string.thereAreNoFramesInThisCategoryYet)
                     },
                     13,
                     color = Slate500,
@@ -251,7 +252,7 @@ fun FrameDetailScreen(nav: NavController, sku: String, vm: CatalogViewModel = hi
         nav = nav,
         tab = PatientTab.SEARCH,
         topBar = {
-            PatientLightTopBar("Detalles de montura", onBack = { nav.popBackStack() }) {
+            PatientLightTopBar(tr(R.string.frameDetails), onBack = { nav.popBackStack() }) {
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(BellChip).tap { vm.toggleFavorite(sku) },
                     contentAlignment = Alignment.Center,
@@ -287,7 +288,7 @@ fun FrameDetailScreen(nav: NavController, sku: String, vm: CatalogViewModel = hi
                 )
                 if (units > 0) {
                     Pill(
-                        text = "DISPONIBLE HOY",
+                        text = tr(R.string.availableToday),
                         background = Mint100,
                         color = Emerald700,
                         icon = R.drawable.lucide_ic_circle_check,
@@ -318,21 +319,21 @@ fun FrameDetailScreen(nav: NavController, sku: String, vm: CatalogViewModel = hi
                     Column {
                         Txt(
                             when {
-                                stock == null -> "Consultando stock..."
-                                units > 0 -> "En stock · $units unidades"
-                                else -> "Sin stock por ahora"
+                                stock == null -> tr(R.string.checkingStock)
+                                units > 0 -> tr(R.string.inStockUnits, units)
+                                else -> tr(R.string.currentlyOutOfStock)
                             },
                             13,
                             weight = FontWeight.Bold,
                             color = Emerald700,
                         )
-                        Txt("Disponible para prueba y reserva inmediata", 11, color = Slate500)
+                        Txt(tr(R.string.availableForTryOnAndImmediateBooking), 11, color = Slate500)
                     }
                 }
                 VSpace(12.dp)
                 Divider(SkyTint)
                 VSpace(12.dp)
-                Txt("Características principales", 13, weight = FontWeight.Bold, color = Ink)
+                Txt(tr(R.string.keyFeatures), 13, weight = FontWeight.Bold, color = Ink)
                 VSpace(10.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOfNotNull(frame.material, frame.shape).forEachIndexed { index, feature ->
@@ -364,16 +365,16 @@ fun FrameDetailScreen(nav: NavController, sku: String, vm: CatalogViewModel = hi
                     val stores = stock.orEmpty()
                     Txt(
                         when (stores.size) {
-                            0 -> "Consulta la disponibilidad en tu óptica"
-                            1 -> "Disponible en 1 óptica"
-                            else -> "Disponible en ${stores.size} ópticas"
+                            0 -> tr(R.string.checkAvailabilityAtYourOpticalStore)
+                            1 -> tr(R.string.availableAt1OpticalStore)
+                            else -> tr(R.string.availableAtOpticalStores, stores.size)
                         },
                         13,
                         weight = FontWeight.Bold,
                         color = DeepNavy,
                     )
                     Txt(
-                        stores.firstOrNull()?.let { "Por ejemplo, en ${it.store.name}." } ?: "Toca para ver las ópticas.",
+                        stores.firstOrNull()?.let { tr(R.string.forExampleAt, it.store.name) } ?: tr(R.string.tapToViewOpticalStores),
                         11,
                         color = Slate500,
                     )
@@ -382,7 +383,7 @@ fun FrameDetailScreen(nav: NavController, sku: String, vm: CatalogViewModel = hi
             VSpace(52.dp)
             if (frame.tryOnStyle != null) {
                 SolidButton(
-                    text = "Probar virtualmente",
+                    text = tr(R.string.tryOnVirtually),
                     onClick = { nav.navigate(Routes.tryOn(frame.sku)) },
                     background = White,
                     contentColor = Electric,
@@ -394,7 +395,7 @@ fun FrameDetailScreen(nav: NavController, sku: String, vm: CatalogViewModel = hi
                 VSpace(12.dp)
             }
             SolidButton(
-                text = "Ver ópticas con disponibilidad",
+                text = tr(R.string.viewOpticalStoresWithAvailability),
                 onClick = { nav.navigate(Routes.book()) },
                 leadingIcon = R.drawable.lucide_ic_map_pin,
                 fontSize = 15,
@@ -452,7 +453,7 @@ fun TryOnScreen(nav: NavController, sku: String, vm: CatalogViewModel = hiltView
                 Canvas(Modifier.fillMaxSize()) { eyes?.let { drawGlasses(style, finish, it) } }
             } else {
                 Txt(
-                    "Toca aquí para permitir la cámara (o actívala en Ajustes).",
+                    tr(R.string.tapHereToAllowCameraAccessOrEnable),
                     13,
                     color = White,
                     align = TextAlign.Center,
@@ -466,8 +467,8 @@ fun TryOnScreen(nav: NavController, sku: String, vm: CatalogViewModel = hiltView
             ) {
                 CameraButton(R.drawable.lucide_ic_chevron_left) { nav.popBackStack() }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Txt("Prueba virtual", 16, weight = FontWeight.Bold, color = White)
-                    Txt("${frame.name} · Cámara AR", 11, color = White.copy(alpha = 0.7f))
+                    Txt(tr(R.string.virtualTryOn2), 16, weight = FontWeight.Bold, color = White)
+                    Txt(tr(R.string.arCamera, frame.name), 11, color = White.copy(alpha = 0.7f))
                 }
                 Spacer(Modifier.size(40.dp))
             }
@@ -484,7 +485,7 @@ fun TryOnScreen(nav: NavController, sku: String, vm: CatalogViewModel = hiltView
                 ) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(if (eyes != null) Color(0xFF60A5FA) else Slate400))
                     HSpace(7.dp)
-                    Txt(if (eyes != null) "Rostro detectado" else "Buscando tu rostro…", 11, weight = FontWeight.SemiBold, color = White)
+                    Txt(if (eyes != null) tr(R.string.faceDetected) else tr(R.string.lookingForYourFace), 11, weight = FontWeight.SemiBold, color = White)
                 }
                 Row(
                     Modifier
@@ -498,7 +499,7 @@ fun TryOnScreen(nav: NavController, sku: String, vm: CatalogViewModel = hiltView
                 ) {
                     LIcon(R.drawable.lucide_ic_eye, White, 14.dp)
                     HSpace(8.dp)
-                    Txt("Mira de frente y mantén el rostro dentro de la guía", 11, color = White)
+                    Txt(tr(R.string.lookStraightAheadAndKeepYourFaceInside), 11, color = White)
                 }
             }
         }
@@ -517,7 +518,7 @@ fun TryOnScreen(nav: NavController, sku: String, vm: CatalogViewModel = hiltView
                 )
                 HSpace(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Txt("PROBANDO AHORA", 11, weight = FontWeight.Bold, color = Electric)
+                    Txt(tr(R.string.tryingOnNow), 11, weight = FontWeight.Bold, color = Electric)
                     Txt(frame.name, 18, weight = FontWeight.ExtraBold, color = DeepNavy, maxLines = 1)
                     Txt(listOfNotNull(frame.color, frame.priceLabel).joinToString(" · "), 12, color = Slate500)
                 }
@@ -528,7 +529,7 @@ fun TryOnScreen(nav: NavController, sku: String, vm: CatalogViewModel = hiltView
                         .tap { nav.navigate(Routes.frame(frame.sku)) }
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                 ) {
-                    Txt("Ver stock", 12, weight = FontWeight.Bold, color = Electric)
+                    Txt(tr(R.string.viewStock), 12, weight = FontWeight.Bold, color = Electric)
                 }
             }
             PatientBottomBar(PatientTab.SEARCH) { nav.goPatientTab(it) }

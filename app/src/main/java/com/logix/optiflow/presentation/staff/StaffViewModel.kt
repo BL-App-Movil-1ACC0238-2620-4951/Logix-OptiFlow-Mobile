@@ -37,6 +37,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 data class StaffUiState(
     val role: StaffRole? = null,
@@ -68,7 +71,7 @@ data class StaffUiState(
         get() = agendaDate.with(java.time.DayOfWeek.MONDAY).let { monday -> (0L..5L).map { monday.plusDays(it) } }
 }
 
-private val ES = Locale("es", "PE")
+private val ES = AppText.locale
 private val DAY_LABEL: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMM", ES)
 
 /**
@@ -166,7 +169,7 @@ class StaffViewModel @Inject constructor(
     private suspend fun patientName(id: UUID): String =
         patientNames[id]
             ?: patientRepository.getPatient(id).getOrNull()?.name?.also { patientNames[id] = it }
-            ?: "Paciente"
+            ?: tr(R.string.patient)
 
     private fun toStaffPatient(dto: Patient): StaffPatient {
         val words = dto.name.trim().split(' ').filter { it.isNotBlank() }
@@ -181,7 +184,7 @@ class StaffViewModel @Inject constructor(
             name = words.take(2).joinToString(" "),
             fullName = dto.name,
             rut = "—",
-            note = since?.let { "Registrado el $it" } ?: "Paciente registrado",
+            note = since?.let { tr(R.string.registeredOn1, it) } ?: tr(R.string.registeredPatient),
             phone = dto.phone,
             lastVisit = "—",
             ficha = dto.id.toString().take(8).uppercase(Locale.US),
@@ -231,7 +234,7 @@ class StaffViewModel @Inject constructor(
             duration = "$minutes min",
             patientId = dto.patientId.toString(),
             name = name,
-            service = "Evaluación visual",
+            service = tr(R.string.eyeExamination),
             status = status,
             appointmentId = dto.id.toString(),
         )
@@ -240,7 +243,7 @@ class StaffViewModel @Inject constructor(
     fun refreshProduction() {
         viewModelScope.launch {
             workOrderRepository.getWorkOrders().onSuccess { orders ->
-                val items = orders.map { order -> toProductionOrder(order, order.patientId?.let { patientName(it) } ?: "Paciente") }
+                val items = orders.map { order -> toProductionOrder(order, order.patientId?.let { patientName(it) } ?: tr(R.string.patient)) }
                 val inWorkshop =
                     orders.filter { it.status != "DELIVERED" }.mapNotNull { it.patientId?.toString() }.toSet()
                 _uiState.update {
@@ -275,7 +278,7 @@ class StaffViewModel @Inject constructor(
         const val WAITING_WINDOW_MINUTES = 15L
         val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(STORE_ZONE)
         val DATE_FORMAT: DateTimeFormatter =
-            DateTimeFormatter.ofPattern("d MMM yyyy", Locale("es", "PE")).withZone(STORE_ZONE)
+            DateTimeFormatter.ofPattern("d MMM yyyy", AppText.locale).withZone(STORE_ZONE)
     }
 
     private fun toProductionOrder(dto: WorkOrder, patientName: String): ProductionOrder {
@@ -287,15 +290,15 @@ class StaffViewModel @Inject constructor(
                 ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                 ?.let { date ->
                     when {
-                        dto.delayed -> "Atrasada"
-                        date == LocalDate.now(STORE_ZONE) -> "Entrega hoy"
-                        else -> "Entrega " + date.format(DateTimeFormatter.ofPattern("d MMM", Locale("es", "PE"))).replace(".", "")
+                        dto.delayed -> tr(R.string.delayed)
+                        date == LocalDate.now(STORE_ZONE) -> tr(R.string.deliveryToday)
+                        else -> tr(R.string.delivery) + date.format(DateTimeFormatter.ofPattern("d MMM", AppText.locale)).replace(".", "")
                     }
-                } ?: "Sin fecha"
+                } ?: tr(R.string.noDate)
         return ProductionOrder(
             code = "OT-" + dto.id.toString().take(4).uppercase(Locale.US),
             patient = patientName,
-            detail = dto.lenses.firstOrNull()?.specifications ?: "Sin lentes",
+            detail = dto.lenses.firstOrNull()?.specifications ?: tr(R.string.noLenses),
             stage = stage,
             due = due,
             needsAttention = dto.delayed,

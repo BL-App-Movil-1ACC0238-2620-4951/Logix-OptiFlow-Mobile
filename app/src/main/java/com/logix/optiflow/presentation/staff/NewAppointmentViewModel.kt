@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class NewAppointmentUiState(
     val isLoading: Boolean = true,
@@ -77,8 +79,8 @@ class NewAppointmentViewModel @Inject constructor(
         val store = storeId ?: return
         val patient = s.patientId?.let { runCatching { UUID.fromString(it) }.getOrNull() }
         val slot = s.slotId
-        if (patient == null) return _uiState.update { it.copy(errorMessage = "Elige al paciente.") }
-        if (slot == null) return _uiState.update { it.copy(errorMessage = "Elige un horario.") }
+        if (patient == null) return _uiState.update { it.copy(errorMessage = tr(R.string.chooseThePatient)) }
+        if (slot == null) return _uiState.update { it.copy(errorMessage = tr(R.string.chooseATime)) }
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             bookAppointment(store, slot, patient)

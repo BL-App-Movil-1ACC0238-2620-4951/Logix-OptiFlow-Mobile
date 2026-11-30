@@ -17,13 +17,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 fun roleLabel(role: String): String =
     when (StaffRole.from(role)) {
-        StaffRole.OPTOMETRIST -> "Optometrista"
-        StaffRole.SALES_ADVISOR -> "Asesor de ventas"
-        StaffRole.TECHNICIAN -> "Técnico de laboratorio"
-        StaffRole.ADMIN -> "Administrador"
+        StaffRole.OPTOMETRIST -> tr(R.string.optometrist)
+        StaffRole.SALES_ADVISOR -> tr(R.string.salesAdvisor)
+        StaffRole.TECHNICIAN -> tr(R.string.laboratoryTechnician)
+        StaffRole.ADMIN -> tr(R.string.administrator)
         null -> role
     }
 
@@ -87,27 +89,27 @@ class StaffMembersViewModel @Inject constructor(
         val store = storeId ?: return
         val error =
             when {
-                s.name.isBlank() -> "Escribe el nombre."
-                !EMAIL.matches(s.email) -> "Escribe un correo válido."
-                s.password.length < 8 -> "La contraseña temporal debe tener al menos 8 caracteres."
+                s.name.isBlank() -> tr(R.string.enterTheName)
+                !EMAIL.matches(s.email) -> tr(R.string.enterAValidEmailAddress)
+                s.password.length < 8 -> tr(R.string.theTemporaryPasswordMustContainAtLeast8)
                 else -> null
             }
         if (error != null) {
             _uiState.update { it.copy(errorMessage = error) }
             return
         }
-        save("Se registró a ${s.name.trim()} como ${roleLabel(s.role.name).lowercase()}.", closeForm = true) {
+        save(tr(R.string.wasRegisteredAs, s.name.trim(), roleLabel(s.role.name).lowercase()), closeForm = true) {
             registerMember(s.name.trim(), s.email, s.password, store, s.role.name)
         }
     }
 
     fun changeRole(member: StaffMember, role: StaffRole) =
-        save("${member.name} ahora es ${roleLabel(role.name).lowercase()}; rige desde su siguiente inicio de sesión.") {
+        save(tr(R.string.isNowThisTakesEffectAtTheirNext, member.name, roleLabel(role.name).lowercase())) {
             assignRole(member.id, role.name)
         }
 
     fun toggleActive(member: StaffMember) =
-        save(if (member.active) "${member.name} ya no puede iniciar sesión." else "${member.name} puede volver a iniciar sesión.") {
+        save(if (member.active) tr(R.string.canNoLongerSignIn, member.name) else tr(R.string.canSignInAgain, member.name)) {
             updateStatus(member.id, !member.active)
         }
 

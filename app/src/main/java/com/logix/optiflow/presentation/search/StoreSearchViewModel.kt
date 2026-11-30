@@ -23,12 +23,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 /** Chips de la búsqueda: todas, las cercanas (`lat`/`lng`/`radiusKm`) o por primer turno libre. */
 enum class StoreFilter(val label: String) {
-    ALL("Todas"),
-    NEARBY("Cerca de mí"),
-    FIRST_SLOT("Primera hora"),
+    ALL(tr(R.string.all)),
+    NEARBY(tr(R.string.nearMe)),
+    FIRST_SLOT(tr(R.string.earliestTime)),
 }
 
 data class StoreSearchUiState(
@@ -125,7 +127,7 @@ class StoreSearchViewModel @Inject constructor(
             val location = _uiState.value.userLocation
             if (_uiState.value.filter == StoreFilter.NEARBY && location == null) {
                 _uiState.update {
-                    it.copy(isLoading = false, stores = emptyList(), infoMessage = "Activa la ubicación para ver las ópticas cercanas.")
+                    it.copy(isLoading = false, stores = emptyList(), infoMessage = tr(R.string.enableLocationToFindNearbyOpticalStores))
                 }
                 return@launch
             }
@@ -133,7 +135,7 @@ class StoreSearchViewModel @Inject constructor(
                 if (_uiState.value.filter == StoreFilter.NEARBY && location != null) {
                     getNearbyOpticalStores(location).map { nearby ->
                         val found = nearby.filter { name == null || it.name.contains(name, ignoreCase = true) }
-                        OpticalStoreSearchResult(found, if (found.isEmpty()) "No hay ópticas a menos de 5 km." else null)
+                        OpticalStoreSearchResult(found, if (found.isEmpty()) tr(R.string.thereAreNoOpticalStoresWithin5Km) else null)
                     }
                 } else if (useAdvanced) {
                     searchOpticalStores(name = name, address = address, minRating = minRating)
@@ -169,7 +171,7 @@ class StoreSearchViewModel @Inject constructor(
             val error = result.exceptionOrNull()
             if (result.isSuccess || (error as? HttpException)?.code() == 409) {
                 _uiState.update {
-                    it.copy(favoriteStoreIds = it.favoriteStoreIds + storeId, infoMessage = "Óptica guardada en tus favoritas.")
+                    it.copy(favoriteStoreIds = it.favoriteStoreIds + storeId, infoMessage = tr(R.string.opticalStoreSavedToYourFavorites))
                 }
             } else {
                 _uiState.update { it.copy(errorMessage = error?.toUserMessage()) }

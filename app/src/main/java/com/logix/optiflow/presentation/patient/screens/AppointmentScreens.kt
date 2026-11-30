@@ -84,8 +84,10 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
-private val appointmentTabs = listOf("Próximas", "Anteriores", "Canceladas")
+private val appointmentTabs = listOf(tr(R.string.upcoming), tr(R.string.past), tr(R.string.canceled))
 
 @Composable
 fun MyAppointmentsScreen(nav: NavController) {
@@ -106,7 +108,7 @@ fun MyAppointmentsScreen(nav: NavController) {
         tab = PatientTab.APPOINTMENTS,
         topBar = {
             PatientDarkTopBar(
-                "Mis citas",
+                tr(R.string.myAppointments),
                 onBack = { nav.popBackStack() },
                 below = {
                     Row(
@@ -149,15 +151,15 @@ fun MyAppointmentsScreen(nav: NavController) {
             ) {
                 LIcon(R.drawable.lucide_ic_plus, DeepNavy, 16.dp)
                 HSpace(10.dp)
-                Txt("Reservar cita", 14, weight = FontWeight.Medium, color = DeepNavy)
+                Txt(tr(R.string.bookAppointment), 14, weight = FontWeight.Medium, color = DeepNavy)
             }
             VSpace(18.dp)
             if (items.isEmpty()) {
                 Txt(
                     when (tab) {
-                        0 -> "No tienes citas próximas."
-                        1 -> "Aún no tienes citas anteriores."
-                        else -> "No tienes citas canceladas."
+                        0 -> tr(R.string.youHaveNoUpcomingAppointments2)
+                        1 -> tr(R.string.youHaveNoPastAppointmentsYet)
+                        else -> tr(R.string.youHaveNoCanceledAppointments)
                     },
                     14,
                     color = Slate500,
@@ -217,18 +219,18 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
     if (confirmCancel) {
         AlertDialog(
             onDismissRequest = { confirmCancel = false },
-            title = { Txt("¿Cancelar la cita?", 18, weight = FontWeight.Bold, color = DeepNavy) },
-            text = { Txt("Se liberará tu horario en ${appointment.storeName}. Si la necesitas después, tendrás que reservar otra.", 14, color = Slate500) },
+            title = { Txt(tr(R.string.cancelThisAppointment), 18, weight = FontWeight.Bold, color = DeepNavy) },
+            text = { Txt(tr(R.string.yourTimeSlotAtWillBecomeAvailableIf, appointment.storeName), 14, color = Slate500) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmCancel = false
                     vm.cancelAppointment(appointment.id)
-                    Toast.makeText(context, "Cita cancelada", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, tr(R.string.appointmentCanceled), Toast.LENGTH_SHORT).show()
                     nav.popBackStack()
-                }) { Txt("Sí, cancelar", 14, weight = FontWeight.Bold, color = ErrorRed) }
+                }) { Txt(tr(R.string.yesCancel), 14, weight = FontWeight.Bold, color = ErrorRed) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmCancel = false }) { Txt("No", 14, color = Slate500) }
+                TextButton(onClick = { confirmCancel = false }) { Txt(tr(R.string.no), 14, color = Slate500) }
             },
             containerColor = White,
         )
@@ -237,7 +239,7 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
     PatientScreen(
         nav = nav,
         tab = PatientTab.APPOINTMENTS,
-        topBar = { PatientDarkTopBar("Detalle de cita", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.appointmentDetails2), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -289,11 +291,11 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
                     .card(radius = 20.dp, border = Lavender)
                     .padding(horizontal = 20.dp, vertical = 16.dp),
             ) {
-                DetailLine(R.drawable.lucide_ic_map_pin, "Ubicación", appointment.storeName, appointment.storeAddress)
+                DetailLine(R.drawable.lucide_ic_map_pin, tr(R.string.location), appointment.storeName, appointment.storeAddress)
                 VSpace(14.dp)
                 Divider(Lavender)
                 VSpace(14.dp)
-                DetailLine(R.drawable.lucide_ic_user, "Profesional", appointment.professional, null)
+                DetailLine(R.drawable.lucide_ic_user, tr(R.string.professional), appointment.professional, null)
             }
             if (!appointment.attended) {
                 Row(
@@ -308,8 +310,8 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
                     IconTile(R.drawable.lucide_ic_bell, Color(0xFFC7D5F7), Electric, size = 40.dp, iconSize = 18.dp, radius = 12.dp)
                     HSpace(12.dp)
                     Column {
-                        Txt("Recordatorio activado", 14, weight = FontWeight.Bold, color = DeepNavy)
-                        Txt("Te avisaremos 24 horas antes.", 12, color = Slate500)
+                        Txt(tr(R.string.reminderEnabled), 14, weight = FontWeight.Bold, color = DeepNavy)
+                        Txt(tr(R.string.weWillNotifyYou24HoursInAdvance), 12, color = Slate500)
                     }
                 }
             }
@@ -324,7 +326,7 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
             VSpace(6.dp)
             if (appointment.status != AppointmentStatus.CANCELLED && !appointment.attended) {
                 SolidButton(
-                    text = "Reprogramar cita",
+                    text = tr(R.string.rescheduleAppointment2),
                     onClick = { nav.navigate(Routes.reschedule(appointment.id)) },
                     background = White,
                     contentColor = Electric,
@@ -334,7 +336,7 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
                     leadingIcon = R.drawable.lucide_ic_pencil,
                 )
                 Txt(
-                    "Cancelar cita",
+                    tr(R.string.cancelAppointment),
                     14,
                     weight = FontWeight.Bold,
                     color = Electric,
@@ -365,14 +367,14 @@ private fun RateStoreCard(
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         if (rated) {
-            Txt("¡Gracias por calificar!", 15, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.thankYouForYourRating), 15, weight = FontWeight.Bold, color = DeepNavy)
             VSpace(4.dp)
-            Txt("Tu opinión ayuda a otros pacientes a elegir óptica.", 12, color = Slate500)
+            Txt(tr(R.string.yourOpinionHelpsOtherPatientsChooseAnOptical), 12, color = Slate500)
             return@Column
         }
-        Txt("Califica tu visita", 15, weight = FontWeight.Bold, color = DeepNavy)
+        Txt(tr(R.string.rateYourVisit), 15, weight = FontWeight.Bold, color = DeepNavy)
         VSpace(4.dp)
-        Txt("¿Cómo te atendieron en $storeName?", 12, color = Slate500)
+        Txt(tr(R.string.howWasYourExperienceAt, storeName), 12, color = Slate500)
         VSpace(12.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             (1..5).forEach { value ->
@@ -392,7 +394,7 @@ private fun RateStoreCard(
                 .border(1.dp, FieldBorder, RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
-            if (comment.isEmpty()) Txt("Comentario (opcional)", 13, color = Slate400)
+            if (comment.isEmpty()) Txt(tr(R.string.commentOptional), 13, color = Slate400)
             BasicTextField(
                 value = comment,
                 onValueChange = { if (it.length <= 280) comment = it },
@@ -402,10 +404,10 @@ private fun RateStoreCard(
         }
         VSpace(12.dp)
         SolidButton(
-            text = if (sending) "Enviando..." else "Enviar calificación",
+            text = if (sending) tr(R.string.sending) else tr(R.string.submitRating),
             onClick = {
                 if (score == 0) {
-                    Toast.makeText(context, "Elige de 1 a 5 estrellas", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, tr(R.string.choose1To5Stars), Toast.LENGTH_SHORT).show()
                 } else if (!sending) {
                     sending = true
                     onSend(score, comment) { error ->
@@ -436,7 +438,7 @@ private fun DetailLine(icon: Int, label: String, value: String, extra: String?) 
     }
 }
 
-private val services = listOf("Examen de vista completo", "Control de lentes", "Adaptación de lentes de contacto")
+private val services = listOf(tr(R.string.completeEyeExam), tr(R.string.lensCheckUp), tr(R.string.contactLensFitting))
 private val FieldBorder = Color(0xFFA8BCD9)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -478,7 +480,7 @@ fun RescheduleScreen(nav: NavController, id: String) {
     PatientScreen(
         nav = nav,
         tab = PatientTab.APPOINTMENTS,
-        topBar = { PatientDarkTopBar("Detalle de cita", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.appointmentDetails2), onBack = { nav.popBackStack() }) },
     ) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
             Column(
@@ -487,16 +489,16 @@ fun RescheduleScreen(nav: NavController, id: String) {
                     .card(radius = 24.dp, elevation = 4.dp)
                     .padding(horizontal = 24.dp, vertical = 22.dp),
             ) {
-                Txt("Reprograma cita", 22, weight = FontWeight.ExtraBold, color = NavyBlue)
+                Txt(tr(R.string.rescheduleAppointment), 22, weight = FontWeight.ExtraBold, color = NavyBlue)
                 VSpace(10.dp)
-                Txt("Elige el servicio y el horario que mejor te convenga.", 14, color = Slate500)
+                Txt(tr(R.string.chooseTheServiceAndTheTimeThat), 14, color = Slate500)
                 VSpace(18.dp)
-                FormLabel("Servicio")
+                FormLabel(tr(R.string.service))
                 Dropdown(services, service) { service = it }
                 VSpace(18.dp)
-                FormLabel("Óptica")
+                FormLabel(tr(R.string.opticalStore))
                 if (storeNames.isEmpty()) {
-                    Txt("No se pudieron cargar las ópticas. Revisa tu conexión e intenta de nuevo.", 13, color = Slate500)
+                    Txt(tr(R.string.opticalStoresCouldNotBeLoadedCheckYour), 13, color = Slate500)
                 } else {
                     Dropdown(storeNames, store.coerceAtMost(storeNames.lastIndex)) {
                         store = it
@@ -504,7 +506,7 @@ fun RescheduleScreen(nav: NavController, id: String) {
                     }
                 }
                 VSpace(18.dp)
-                FormLabel("Fecha")
+                FormLabel(tr(R.string.date))
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -518,16 +520,16 @@ fun RescheduleScreen(nav: NavController, id: String) {
                 ) {
                     date?.let {
                         val text =
-                            DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale("es", "PE"))
+                            DateTimeFormatter.ofPattern(tr(R.string.datePatternWeekdayDayMonth), AppText.locale)
                                 .withZone(ZoneId.of("UTC"))
                                 .format(Instant.ofEpochMilli(it))
                         Txt(text.replaceFirstChar { c -> c.titlecase() }, 14, color = DeepNavy)
                     }
                 }
                 VSpace(18.dp)
-                FormLabel("Horarios disponibles")
+                FormLabel(tr(R.string.availableTimes))
                 if (live && timeLabels.isEmpty()) {
-                    Txt("No hay horarios disponibles para esta fecha.", 13, color = Slate500)
+                    Txt(tr(R.string.thereAreNoAvailableTimesForThisDate), 13, color = Slate500)
                     VSpace(8.dp)
                 }
                 timeLabels.chunked(3).forEachIndexed { row, chunk ->
@@ -562,22 +564,22 @@ fun RescheduleScreen(nav: NavController, id: String) {
                 ) {
                     LIcon(R.drawable.lucide_ic_calendar_clock, Color(0xFF0E6A93), 20.dp)
                     HSpace(12.dp)
-                    Txt("Recibirás un recordatorio 24 horas antes de tu cita.", 12, color = Color(0xFF0E5A80))
+                    Txt(tr(R.string.youWillReceiveAReminder24HoursBefore), 12, color = Color(0xFF0E5A80))
                 }
                 VSpace(18.dp)
                 SolidButton(
-                    text = "Confirmar reserva",
+                    text = tr(R.string.confirmBooking),
                     onClick = {
                         val slot = daySlots.getOrNull(time)
                         when {
-                            !live -> Toast.makeText(context, "No se pudieron cargar las ópticas. Intenta de nuevo.", Toast.LENGTH_SHORT).show()
-                            date == null -> Toast.makeText(context, "Selecciona una fecha", Toast.LENGTH_SHORT).show()
-                            slot == null -> Toast.makeText(context, "Selecciona un horario", Toast.LENGTH_SHORT).show()
+                            !live -> Toast.makeText(context, tr(R.string.opticalStoresCouldNotBeLoadedTryAgain), Toast.LENGTH_SHORT).show()
+                            date == null -> Toast.makeText(context, tr(R.string.selectADate), Toast.LENGTH_SHORT).show()
+                            slot == null -> Toast.makeText(context, tr(R.string.selectATimeSlot), Toast.LENGTH_SHORT).show()
                             !saving -> {
                                 saving = true
                                 vm.reschedule(id, state.stores[store].id, slot.id) { error ->
                                     saving = false
-                                    Toast.makeText(context, error ?: "Cita reprogramada", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, error ?: tr(R.string.appointmentRescheduled2), Toast.LENGTH_SHORT).show()
                                     if (error == null) nav.popBackStack(Routes.P_APPOINTMENTS, inclusive = false)
                                 }
                             }
@@ -600,10 +602,10 @@ fun RescheduleScreen(nav: NavController, id: String) {
                 TextButton(onClick = {
                     date = pickerState.selectedDateMillis
                     showPicker = false
-                }) { Txt("Aceptar", 14, weight = FontWeight.Bold, color = Electric) }
+                }) { Txt(tr(R.string.accept), 14, weight = FontWeight.Bold, color = Electric) }
             },
             dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Txt("Cancelar", 14, color = Slate500) }
+                TextButton(onClick = { showPicker = false }) { Txt(tr(R.string.cancel), 14, color = Slate500) }
             },
         ) {
             DatePicker(state = pickerState)

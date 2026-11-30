@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class SaleUiState(
     val isLoading: Boolean = true,
@@ -55,7 +57,7 @@ class SaleViewModel @Inject constructor(
 
     fun refresh() {
         val id = saleId ?: run {
-            _uiState.update { it.copy(isLoading = false, errorMessage = "No se encontró la venta.") }
+            _uiState.update { it.copy(isLoading = false, errorMessage = tr(R.string.theSaleWasNotFound)) }
             return
         }
         viewModelScope.launch {

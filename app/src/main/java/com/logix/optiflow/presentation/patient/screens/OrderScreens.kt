@@ -62,6 +62,7 @@ import com.logix.optiflow.presentation.theme.SkyTint
 import com.logix.optiflow.presentation.theme.Slate400
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 @Composable
 fun MyOrdersScreen(nav: NavController) {
@@ -75,14 +76,14 @@ fun MyOrdersScreen(nav: NavController) {
         tab = PatientTab.ORDERS,
         topBar = {
             PatientDarkTopBar(
-                "Mis Pedidos",
+                tr(R.string.myOrders),
                 onBack = { nav.popBackStack() },
                 below = {
                     Row(
                         Modifier.padding(start = 24.dp, bottom = 22.dp),
                         horizontalArrangement = Arrangement.spacedBy(22.dp),
                     ) {
-                        listOf("En curso", "Entregados").forEachIndexed { index, label ->
+                        listOf(tr(R.string.inProgress), tr(R.string.delivered3)).forEachIndexed { index, label ->
                             SegmentChip(
                                 text = label,
                                 selected = tab == index,
@@ -108,7 +109,7 @@ fun MyOrdersScreen(nav: NavController) {
         ) {
             VSpace(26.dp)
             if (orders.isNotEmpty()) {
-                Txt(if (tab == 0) "Pedido activo" else "Pedidos entregados", 16, weight = FontWeight.Bold, color = DeepNavy)
+                Txt(if (tab == 0) tr(R.string.activeOrder) else tr(R.string.deliveredOrders), 16, weight = FontWeight.Bold, color = DeepNavy)
                 VSpace(12.dp)
                 orders.forEach { order ->
                     OrderCard(order) { nav.navigate(Routes.order(order.id)) }
@@ -120,13 +121,13 @@ fun MyOrdersScreen(nav: NavController) {
                 IconTile(R.drawable.lucide_ic_box, White, NavyBlue, size = 56.dp, iconSize = 22.dp, radius = 16.dp)
                 VSpace(14.dp)
                 Txt(
-                    if (tab == 0) "No tienes más pedidos activos" else "No tienes más pedidos entregados",
+                    if (tab == 0) tr(R.string.youHaveNoMoreActiveOrders) else tr(R.string.youHaveNoMoreDeliveredOrders),
                     14,
                     weight = FontWeight.Bold,
                     color = Color(0xFF111827),
                 )
                 VSpace(4.dp)
-                Txt("Aquí verás el avance de tus próximos lentes.", 12, color = Slate400)
+                Txt(tr(R.string.trackYourNextPairOfGlassesHere), 12, color = Slate400)
             }
         }
     }
@@ -146,7 +147,7 @@ private fun OrderCard(order: OrderUi, onClick: () -> Unit) {
             HSpace(12.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Pill(
-                    if (order.delivered) "Entregado" else order.statusLabel,
+                    if (order.delivered) tr(R.string.delivered2) else order.statusLabel,
                     SkyTint.copy(alpha = 0.6f),
                     Electric,
                     icon = R.drawable.lucide_ic_package,
@@ -154,7 +155,7 @@ private fun OrderCard(order: OrderUi, onClick: () -> Unit) {
                     weight = FontWeight.SemiBold,
                 )
                 Txt(order.title, 15, weight = FontWeight.Bold, color = DeepNavy)
-                Txt("Pedido #${order.code} · ${order.dateLabel}", 12, color = Slate500)
+                Txt(tr(R.string.order3, order.code, order.dateLabel), 12, color = Slate500)
             }
             LIcon(R.drawable.lucide_ic_chevron_right, Slate500, 20.dp)
         }
@@ -172,14 +173,14 @@ private fun OrderCard(order: OrderUi, onClick: () -> Unit) {
         }
         VSpace(8.dp)
         Row {
-            Txt("Pedido recibido", 11, color = DeepNavy, modifier = Modifier.weight(1f))
+            Txt(tr(R.string.orderReceived), 11, color = DeepNavy, modifier = Modifier.weight(1f))
             Txt(order.statusLabel, 11, weight = FontWeight.Bold, color = DeepNavy)
         }
         VSpace(12.dp)
         Divider(Lavender)
         VSpace(12.dp)
         Row {
-            Txt("Entrega estimada:  ", 12, color = Slate500)
+            Txt(tr(R.string.estimatedDelivery), 12, color = Slate500)
             Txt(order.estimate.replace(" y ", "–"), 12, weight = FontWeight.SemiBold, color = DeepNavy)
         }
     }
@@ -196,17 +197,17 @@ fun OrderTrackingScreen(nav: NavController, id: String) {
     }
     val steps =
         listOf(
-            Triple("Pedido recibido", order.history.getOrNull(0) ?: "—", R.drawable.lucide_ic_check),
+            Triple(tr(R.string.orderReceived), order.history.getOrNull(0) ?: "—", R.drawable.lucide_ic_check),
             // La orden nace al cerrar la venta, ya pagada.
-            Triple("Pago confirmado", order.statusDates["PENDING"] ?: order.history.getOrNull(0) ?: "—", R.drawable.lucide_ic_check),
+            Triple(tr(R.string.paymentConfirmed), order.statusDates["PENDING"] ?: order.history.getOrNull(0) ?: "—", R.drawable.lucide_ic_check),
             Triple(
-                "En producción",
-                order.statusDates["IN_WORKSHOP"] ?: if (order.step >= 2) "Trabajando en tus lentes" else "Pendiente",
+                tr(R.string.inProduction),
+                order.statusDates["IN_WORKSHOP"] ?: if (order.step >= 2) tr(R.string.workingOnYourLenses) else tr(R.string.pending),
                 R.drawable.lucide_ic_eye,
             ),
             Triple(
-                if (order.delivered) "Entregado" else "Listo para retirar",
-                order.statusDates[if (order.delivered) "DELIVERED" else "READY_FOR_DELIVERY"] ?: "Pendiente",
+                if (order.delivered) tr(R.string.delivered2) else tr(R.string.readyForPickup),
+                order.statusDates[if (order.delivered) "DELIVERED" else "READY_FOR_DELIVERY"] ?: tr(R.string.pending),
                 R.drawable.lucide_ic_package,
             ),
         )
@@ -214,7 +215,7 @@ fun OrderTrackingScreen(nav: NavController, id: String) {
     PatientScreen(
         nav = nav,
         tab = PatientTab.ORDERS,
-        topBar = { PatientDarkTopBar("Pedido #${order.code}", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.order2, order.code), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -235,7 +236,7 @@ fun OrderTrackingScreen(nav: NavController, id: String) {
                 }
                 VSpace(10.dp)
                 Pill(
-                    if (order.delivered) "Entregado" else order.statusLabel,
+                    if (order.delivered) tr(R.string.delivered2) else order.statusLabel,
                     White,
                     NavyBlue,
                     icon = R.drawable.lucide_ic_check,
@@ -246,9 +247,9 @@ fun OrderTrackingScreen(nav: NavController, id: String) {
                 VSpace(14.dp)
                 Txt(
                     when {
-                        order.delivered -> "Tus lentes fueron entregados"
-                        order.step >= 3 -> "Tus lentes están listos para retirar"
-                        else -> "Tus lentes están en proceso"
+                        order.delivered -> tr(R.string.yourLensesWereDelivered)
+                        order.step >= 3 -> tr(R.string.yourLensesAreReadyForPickup)
+                        else -> tr(R.string.yourLensesAreInProgress)
                     },
                     18,
                     weight = FontWeight.Bold,
@@ -256,17 +257,17 @@ fun OrderTrackingScreen(nav: NavController, id: String) {
                 )
                 VSpace(6.dp)
                 Txt(
-                    if (order.delivered) "Gracias por confiar en nosotros." else "Entrega estimada: ${order.estimate}.",
+                    if (order.delivered) tr(R.string.thankYouForTrustingUs) else tr(R.string.estimatedDelivery3, order.estimate),
                     13,
                     color = Slate500,
                 )
                 order.delayReason?.let {
                     VSpace(6.dp)
-                    Txt("Tu pedido tiene un retraso: $it", 13, color = ErrorRed)
+                    Txt(tr(R.string.yourOrderIsDelayed, it), 13, color = ErrorRed)
                 }
             }
             VSpace(22.dp)
-            Txt("Seguimiento", 16, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.tracking), 16, weight = FontWeight.Bold, color = DeepNavy)
             VSpace(14.dp)
             steps.forEachIndexed { index, (title, subtitle, icon) ->
                 val reached = index < order.step || order.delivered
@@ -305,15 +306,15 @@ fun OrderTrackingScreen(nav: NavController, id: String) {
             }
             VSpace(16.dp)
             Column(Modifier.fillMaxWidth().card(radius = 16.dp, elevation = 2.dp).padding(horizontal = 16.dp, vertical = 14.dp)) {
-                InfoLine(R.drawable.lucide_ic_eye, "PRODUCTO", order.product, order.productDetail)
+                InfoLine(R.drawable.lucide_ic_eye, tr(R.string.product), order.product, order.productDetail)
                 VSpace(12.dp)
                 Divider(Lavender)
                 VSpace(12.dp)
-                InfoLine(R.drawable.lucide_ic_map_pin, "RETIRO EN", order.pickup, null)
+                InfoLine(R.drawable.lucide_ic_map_pin, tr(R.string.pickupAt), order.pickup, null)
             }
             VSpace(22.dp)
             SolidButton(
-                "¿Necesitas ayuda?",
+                tr(R.string.needHelp),
                 onClick = { nav.navigate(Routes.P_SETTINGS) },
                 background = White,
                 contentColor = NavyBlue,

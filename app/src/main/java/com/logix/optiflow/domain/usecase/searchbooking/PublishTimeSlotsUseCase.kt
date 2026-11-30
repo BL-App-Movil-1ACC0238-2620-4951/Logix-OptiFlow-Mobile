@@ -8,6 +8,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 /**
  * Abre los turnos de un día: corta el rango [desde, hasta) en turnos de la duración indicada y los
@@ -25,7 +27,7 @@ class PublishTimeSlotsUseCase @Inject constructor(
         zone: ZoneId,
     ): Result<List<TimeSlot>> {
         val slots = slotsFor(day, from, to, minutes, zone)
-        if (slots.isEmpty()) return Result.failure(IllegalArgumentException("El rango no alcanza para un turno."))
+        if (slots.isEmpty()) return Result.failure(IllegalArgumentException(tr(R.string.theRangeIsTooShortForA)))
         return repository.publishTimeSlots(opticalStoreId, slots)
     }
 

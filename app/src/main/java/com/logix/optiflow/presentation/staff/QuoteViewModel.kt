@@ -1,5 +1,6 @@
 package com.logix.optiflow.presentation.staff
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,23 +32,31 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
-/** Opción de lente o tratamiento con su precio sugerido. El backend no tiene catálogo de lentes. */
-data class QuoteOption(val name: String, val price: Double)
+/**
+ * Opción de lente o tratamiento con su precio sugerido. El backend no tiene catálogo de lentes.
+ * [name] es el dato que se compara con la receta y se envía en la cotización; [label] es lo que se muestra.
+ */
+data class QuoteOption(val name: String, val price: Double, @StringRes private val labelRes: Int) {
+    val label: String get() = tr(labelRes)
+}
 
 val LENS_OPTIONS =
     listOf(
-        QuoteOption("Monofocal 1.56", 120.0),
-        QuoteOption("Monofocal 1.60 delgado", 180.0),
-        QuoteOption("Bifocal", 250.0),
-        QuoteOption("Progresivo", 420.0),
+        QuoteOption("Monofocal 1.56", 120.0, R.string.lensSingleVision156),
+        QuoteOption("Monofocal 1.60 delgado", 180.0, R.string.lensSingleVision160Thin),
+        QuoteOption("Bifocal", 250.0, R.string.lensBifocal),
+        QuoteOption("Progresivo", 420.0, R.string.lensProgressive),
     )
 
 val TREATMENT_OPTIONS =
     listOf(
-        QuoteOption("Antirreflejo", 60.0),
-        QuoteOption("Filtro de luz azul", 80.0),
-        QuoteOption("Fotocromático", 150.0),
+        QuoteOption("Antirreflejo", 60.0, R.string.treatmentAntiReflective),
+        QuoteOption("Filtro de luz azul", 80.0, R.string.treatmentBlueLightFilter),
+        QuoteOption("Fotocromático", 150.0, R.string.treatmentPhotochromic),
     )
 
 fun soles(amount: Double): String = String.format(Locale.US, "S/ %.2f", amount)
@@ -86,7 +95,7 @@ data class QuoteUiState(
     val draftItems: List<QuotationItem>
         get() =
             buildList {
-                selectedFrame?.let { add(QuotationItem("FRAME", it.sku, "Montura ${it.name}", it.price)) }
+                selectedFrame?.let { add(QuotationItem("FRAME", it.sku, tr(R.string.frame2, it.name), it.price)) }
                 lensIndex?.let { index ->
                     val price = lensPrice.replace(',', '.').toDoubleOrNull()
                     if (price != null) add(QuotationItem("LENS", null, "Lentes ${LENS_OPTIONS[index].name}", price))
@@ -127,7 +136,7 @@ class QuoteViewModel @Inject constructor(
 
     fun load() {
         val id = patientId ?: run {
-            _uiState.update { it.copy(isLoading = false, blockedMessage = "No se encontró al paciente.") }
+            _uiState.update { it.copy(isLoading = false, blockedMessage = tr(R.string.thePatientWasNotFound)) }
             return
         }
         _uiState.update { it.copy(isLoading = true, blockedMessage = null, errorMessage = null) }
@@ -142,7 +151,7 @@ class QuoteViewModel @Inject constructor(
                 records.filter { it.prescription != null }.maxByOrNull { it.examinationDate ?: Instant.EPOCH }
             if (record == null) {
                 _uiState.update {
-                    it.copy(isLoading = false, blockedMessage = "El paciente todavía no tiene receta. Primero debe pasar por la atención clínica.")
+                    it.copy(isLoading = false, blockedMessage = tr(R.string.thePatientHasNoPrescriptionYetCompleteThe))
                 }
                 return@launch
             }
@@ -162,7 +171,7 @@ class QuoteViewModel @Inject constructor(
                     clinicalRecordId = record.id,
                     prescriptionLabel =
                         listOfNotNull(
-                            date?.let { d -> "Receta del $d" } ?: "Receta vigente",
+                            date?.let { d -> tr(R.string.prescriptionFrom, d) } ?: tr(R.string.currentPrescription),
                             suggested.takeIf { s -> s.isNotBlank() },
                         ).joinToString(" · "),
                     frames = frames,
@@ -188,7 +197,7 @@ class QuoteViewModel @Inject constructor(
 
     fun selectFrame(sku: String) {
         if (_uiState.value.stock[sku] == 0) {
-            _uiState.update { it.copy(errorMessage = "Esa montura no tiene stock en esta óptica.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.thisFrameIsOutOfStockAtThis)) }
             return
         }
         _uiState.update { it.copy(frameSku = if (it.frameSku == sku) null else sku, errorMessage = null) }
@@ -228,12 +237,12 @@ class QuoteViewModel @Inject constructor(
         val state = _uiState.value
         val recordId = state.clinicalRecordId ?: return
         if (state.lensIndex != null && state.lensPrice.replace(',', '.').toDoubleOrNull() == null) {
-            _uiState.update { it.copy(errorMessage = "Escribe un precio válido para los lentes.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterAValidPriceForTheLenses)) }
             return
         }
         val items = state.draftItems
         if (items.isEmpty()) {
-            _uiState.update { it.copy(errorMessage = "Elige al menos una montura o un lente.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.chooseAtLeastOneFrameOrLens)) }
             return
         }
         save { generateQuotation(recordId, items) }
@@ -250,11 +259,11 @@ class QuoteViewModel @Inject constructor(
         val quotation = state.quotation ?: return
         val value = state.discountValue.replace(',', '.').toDoubleOrNull()
         if (value == null || value <= 0) {
-            _uiState.update { it.copy(errorMessage = "Escribe un descuento mayor que cero.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterADiscountGreaterThanZero)) }
             return
         }
         if (state.discountIsPercentage && value > 100) {
-            _uiState.update { it.copy(errorMessage = "El descuento no puede pasar del 100 %.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.theDiscountCannotExceed100)) }
             return
         }
         val type = if (state.discountIsPercentage) "PERCENTAGE" else "FIXED_AMOUNT"
@@ -277,7 +286,7 @@ class QuoteViewModel @Inject constructor(
         val quotation = state.quotation ?: return
         val reason = state.rejectReason.trim()
         if (reason.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Escribe el motivo del rechazo.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.writeTheRejectionReason)) }
             return
         }
         viewModelScope.launch {
@@ -314,6 +323,6 @@ class QuoteViewModel @Inject constructor(
     }
 
     private companion object {
-        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es-PE"))
+        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", AppText.locale)
     }
 }

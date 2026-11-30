@@ -74,6 +74,12 @@ import com.logix.optiflow.presentation.theme.Slate700
 import com.logix.optiflow.presentation.theme.Subtitle
 import com.logix.optiflow.presentation.theme.Tagline
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.logix.optiflow.presentation.shared.components.LanguagePickerDialog
+import com.logix.optiflow.presentation.shared.components.currentLanguageName
 
 private val CtaNavy = Color(0xFF1C3C78)
 
@@ -112,9 +118,19 @@ fun AuthScreen(onAuthenticated: (UserRole) -> Unit) {
             )
             Txt("OptiFlow", 32, weight = FontWeight.Bold, color = Brand, family = Poppins)
             VSpace(2.dp)
-            Txt("Tu óptica, siempre cerca", 16, color = Tagline, family = OpenSansCondensed)
+            Txt(tr(R.string.yourOpticalStoreAlwaysNearby), 16, color = Tagline, family = OpenSansCondensed)
             VSpace(30.dp)
             AuthCard(state, viewModel)
+            VSpace(20.dp)
+            var pickLanguage by remember { mutableStateOf(false) }
+            Txt(
+                tr(R.string.language) + " · " + currentLanguageName(),
+                13,
+                weight = FontWeight.SemiBold,
+                color = Electric,
+                modifier = Modifier.tap { pickLanguage = true }.padding(8.dp),
+            )
+            if (pickLanguage) LanguagePickerDialog { pickLanguage = false }
         }
     }
 }
@@ -136,7 +152,7 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Txt(
-            "Accede a OptiFlow",
+            tr(R.string.accessOptiflow),
             26,
             weight = FontWeight.Bold,
             color = DeepNavy,
@@ -145,7 +161,7 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
             lineHeight = 32.5.sp,
         )
         Txt(
-            "Elige cómo usarás la plataforma para preparar tu espacio.",
+            tr(R.string.chooseHowYouWillUseThePlatformTo),
             12,
             color = Subtitle,
             family = OpenSansCondensed,
@@ -157,16 +173,16 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RoleCard(
                 letter = "P",
-                title = "Paciente",
-                description = "Mis citas, receta y monturas",
+                title = tr(R.string.patient),
+                description = tr(R.string.myAppointmentsPrescriptionAndFrames),
                 selected = state.role == UserRole.PATIENT,
                 onClick = { viewModel.setRole(UserRole.PATIENT) },
                 modifier = Modifier.weight(1f),
             )
             RoleCard(
                 letter = "C",
-                title = "Personal clínico",
-                description = "Catálogo, agenda y pacientes",
+                title = tr(R.string.clinicalStaff),
+                description = tr(R.string.catalogAgendaAndPatients),
                 selected = state.role == UserRole.CLINICAL,
                 onClick = { viewModel.setRole(UserRole.CLINICAL) },
                 modifier = Modifier.weight(1f),
@@ -175,19 +191,19 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
         VSpace(18.dp)
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (state.isRegisterMode) {
-                LabeledField("Nombre completo", state.name, viewModel::onNameChange, "Nombre")
+                LabeledField(tr(R.string.fullName), state.name, viewModel::onNameChange, tr(R.string.name))
             }
             LabeledField(
-                "Correo electrónico",
+                tr(R.string.emailAddress),
                 state.email,
                 viewModel::onEmailChange,
-                "correo@gmail.com",
+                tr(R.string.emailPlaceholder),
                 keyboardType = KeyboardType.Email,
                 background = if (state.isRegisterMode) Color(0xFFEEF2FD) else MintWhite,
             )
             if (state.isRegisterMode && state.role == UserRole.PATIENT) {
                 LabeledField(
-                    "Teléfono",
+                    tr(R.string.phone2),
                     state.phone,
                     viewModel::onPhoneChange,
                     "999 888 777",
@@ -196,17 +212,17 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    FieldLabel("Contraseña", Modifier.weight(1f))
+                    FieldLabel(tr(R.string.password), Modifier.weight(1f))
                     if (state.isRegisterMode) {
-                        Txt("Mín. ${AuthViewModel.MIN_PASSWORD} caracteres", 11, color = Slate400, family = Jakarta)
+                        Txt(tr(R.string.minCharacters, AuthViewModel.MIN_PASSWORD), 11, color = Slate400, family = Jakarta)
                     } else {
-                        Txt("¿Olvidaste tu contraseña?", 11, weight = FontWeight.SemiBold, color = Electric)
+                        Txt(tr(R.string.forgotYourPassword), 11, weight = FontWeight.SemiBold, color = Electric)
                     }
                 }
                 AuthInput(
                     value = state.password,
                     onValueChange = viewModel::onPasswordChange,
-                    placeholder = "Mínimo ${AuthViewModel.MIN_PASSWORD} caracteres",
+                    placeholder = tr(R.string.atLeastCharacters, AuthViewModel.MIN_PASSWORD),
                     keyboardType = KeyboardType.Password,
                     visual =
                         if (state.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -224,7 +240,7 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
             ErrorBanner(state.errorMessage)
             VSpace(4.dp)
             SolidButton(
-                text = if (state.isRegisterMode) "Crear cuenta" else "Entrar a mi cuenta",
+                text = if (state.isRegisterMode) tr(R.string.createAccount) else tr(R.string.signInToMyAccount),
                 onClick = viewModel::submit,
                 background = CtaNavy,
                 height = 48.dp,
@@ -252,7 +268,7 @@ private fun ModeSwitch(register: Boolean, onChange: (Boolean) -> Unit) {
             .border(1.dp, SkyTint.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
             .padding(4.dp),
     ) {
-        listOf(false to "Iniciar sesión", true to "Registrarme").forEach { (mode, label) ->
+        listOf(false to tr(R.string.signIn), true to tr(R.string.signUp)).forEach { (mode, label) ->
             val selected = mode == register
             Box(
                 Modifier
@@ -410,11 +426,11 @@ private fun TermsRow(checked: Boolean, onToggle: () -> Unit) {
         HSpace(10.dp)
         androidx.compose.material3.Text(
             buildAnnotatedString {
-                append("Acepto los ")
-                withStyle(SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)) { append("Términos de Servicio") }
-                append(" y la ")
-                withStyle(SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)) { append("Política de Privacidad") }
-                append(" de OptiFlow.")
+                append(tr(R.string.iAcceptThe))
+                withStyle(SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)) { append(tr(R.string.termsOfService)) }
+                append(tr(R.string.andThe))
+                withStyle(SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)) { append(tr(R.string.privacyPolicy)) }
+                append(tr(R.string.fromOptiflow))
             },
             style = TextStyle(fontFamily = Jakarta, fontSize = 11.sp, color = Slate500, lineHeight = 16.sp),
         )

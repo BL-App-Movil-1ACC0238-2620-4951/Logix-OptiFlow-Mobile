@@ -75,8 +75,10 @@ import com.logix.optiflow.presentation.theme.White
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
-private val ES = Locale.forLanguageTag("es-PE")
+private val ES = AppText.locale
 private val DAY_CHIP = DateTimeFormatter.ofPattern("EEE d", ES)
 private val HOUR = DateTimeFormatter.ofPattern("HH:mm").withZone(STORE_ZONE)
 private val MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", ES)
@@ -103,35 +105,35 @@ fun StaffMembersScreen(nav: NavController) {
     val state by vm.uiState.collectAsState()
     LaunchedEffect(staff.storeId) { vm.load(staff.storeId) }
 
-    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar("Personal", onBack = { nav.popBackStack() }) }) {
+    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar(tr(R.string.staff), onBack = { nav.popBackStack() }) }) {
         VSpace(16.dp)
-        Txt("Equipo de ${staff.storeName}", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+        Txt(tr(R.string.team, staff.storeName), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
         VSpace(12.dp)
         if (state.showForm) {
             Column(Modifier.fillMaxWidth().staffCard().padding(16.dp)) {
-                Txt("Nuevo miembro del personal", 13, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+                Txt(tr(R.string.newStaffMember), 13, weight = FontWeight.Bold, color = StaffInk, family = Inter)
                 VSpace(12.dp)
-                StaffInput(state.name, vm::setName, "Nombre completo")
+                StaffInput(state.name, vm::setName, tr(R.string.fullName))
                 VSpace(10.dp)
-                StaffInput(state.email, vm::setEmail, "Correo", keyboardType = KeyboardType.Email)
+                StaffInput(state.email, vm::setEmail, tr(R.string.email), keyboardType = KeyboardType.Email)
                 VSpace(10.dp)
-                StaffInput(state.password, vm::setPassword, "Contraseña temporal (mín. 8)")
+                StaffInput(state.password, vm::setPassword, tr(R.string.temporaryPasswordMin8))
                 VSpace(10.dp)
-                StaffSelect("Rol: ${roleLabel(state.role.name)}", null, onClick = vm::nextRole)
+                StaffSelect(tr(R.string.role, roleLabel(state.role.name)), null, onClick = vm::nextRole)
                 VSpace(12.dp)
                 Feedback(null, state.errorMessage)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StaffButton("Cancelar", { vm.showForm(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
-                    StaffButton(if (state.isSaving) "Guardando…" else "Registrar", { vm.register() }, modifier = Modifier.weight(1f))
+                    StaffButton(tr(R.string.cancel), { vm.showForm(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
+                    StaffButton(if (state.isSaving) tr(R.string.saving2) else tr(R.string.register), { vm.register() }, modifier = Modifier.weight(1f))
                 }
             }
             VSpace(16.dp)
         } else {
-            StaffButton("Agregar personal", { vm.showForm(true) }, R.drawable.lucide_ic_plus)
+            StaffButton(tr(R.string.addStaffMember), { vm.showForm(true) }, R.drawable.lucide_ic_plus)
             VSpace(16.dp)
             Feedback(state.message, state.errorMessage)
         }
-        if (state.isLoading) Txt("Cargando…", 12, color = Slate400, family = Inter)
+        if (state.isLoading) Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
         state.members.forEach { member ->
             Column(Modifier.fillMaxWidth().staffCard().padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -141,7 +143,7 @@ fun StaffMembersScreen(nav: NavController) {
                         Txt(member.name, 12, color = StaffInk, family = Inter, maxLines = 1)
                         Txt(member.email, 9, color = Slate400, family = Inter, maxLines = 1)
                     }
-                    StaffPill(if (member.active) roleLabel(member.role) else "Inactivo", size = 8)
+                    StaffPill(if (member.active) roleLabel(member.role) else tr(R.string.inactive), size = 8)
                 }
                 if (member.id != staff.staffId) {
                     VSpace(10.dp)
@@ -155,8 +157,8 @@ fun StaffMembersScreen(nav: NavController) {
                         }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Txt("Cambiar rol", 10, color = StaffAccent, family = Inter, modifier = Modifier.tap { vm.editRole(member.id) })
-                            Txt(if (member.active) "Desactivar" else "Activar", 10, color = if (member.active) ErrorRed else StaffGreen, family = Inter, modifier = Modifier.tap { vm.toggleActive(member) })
+                            Txt(tr(R.string.changeRole), 10, color = StaffAccent, family = Inter, modifier = Modifier.tap { vm.editRole(member.id) })
+                            Txt(if (member.active) tr(R.string.deactivate) else tr(R.string.activate), 10, color = if (member.active) ErrorRed else StaffGreen, family = Inter, modifier = Modifier.tap { vm.toggleActive(member) })
                         }
                     }
                 }
@@ -174,29 +176,29 @@ fun SuppliersScreen(nav: NavController) {
     val vm: SuppliersViewModel = hiltViewModel()
     val state by vm.uiState.collectAsState()
 
-    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar("Proveedores", onBack = { nav.popBackStack() }) }) {
+    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar(tr(R.string.suppliers), onBack = { nav.popBackStack() }) }) {
         VSpace(16.dp)
         Column(Modifier.fillMaxWidth().staffCard().padding(16.dp)) {
-            Txt("Nuevo proveedor", 13, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+            Txt(tr(R.string.newSupplier), 13, weight = FontWeight.Bold, color = StaffInk, family = Inter)
             VSpace(12.dp)
-            StaffInput(state.name, vm::setName, "Nombre o razón social")
+            StaffInput(state.name, vm::setName, tr(R.string.nameOrBusinessName))
             VSpace(10.dp)
-            StaffInput(state.contact, vm::setContact, "Contacto (correo o teléfono, opcional)")
+            StaffInput(state.contact, vm::setContact, tr(R.string.contactEmailOrPhoneOptional))
             VSpace(12.dp)
             Feedback(state.message, state.errorMessage)
-            StaffButton(if (state.isSaving) "Guardando…" else "Registrar proveedor", { vm.register() })
+            StaffButton(if (state.isSaving) tr(R.string.saving2) else tr(R.string.registerSupplier), { vm.register() })
         }
         VSpace(20.dp)
-        StaffSectionTitle("Registrados · ${state.suppliers.size}")
+        StaffSectionTitle(tr(R.string.registered, state.suppliers.size))
         VSpace(12.dp)
-        if (state.isLoading) Txt("Cargando…", 12, color = Slate400, family = Inter)
-        if (!state.isLoading && state.suppliers.isEmpty()) Txt("Todavía no hay proveedores.", 12, color = Slate400, family = Inter)
+        if (state.isLoading) Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
+        if (!state.isLoading && state.suppliers.isEmpty()) Txt(tr(R.string.thereAreNoSuppliersYet), 12, color = Slate400, family = Inter)
         Column(Modifier.fillMaxWidth().staffCard().padding(horizontal = 16.dp)) {
             state.suppliers.forEachIndexed { index, supplier ->
                 if (index > 0) Divider(StaffBorder)
                 Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                     Txt(supplier.name, 12, color = StaffInk, family = Inter)
-                    Txt(supplier.contact ?: "Sin contacto", 9, color = Slate400, family = Inter)
+                    Txt(supplier.contact ?: tr(R.string.noContactDetails), 9, color = Slate400, family = Inter)
                 }
             }
         }
@@ -215,9 +217,9 @@ fun ScheduleScreen(nav: NavController) {
     val today = LocalDate.now(STORE_ZONE)
     val count = vm.preview(state)
 
-    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar("Horarios de atención", onBack = { nav.popBackStack() }) }) {
+    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar(tr(R.string.openingHours), onBack = { nav.popBackStack() }) }) {
         VSpace(16.dp)
-        Txt("Día", 13, color = StaffInk, family = Inter)
+        Txt(tr(R.string.day), 13, color = StaffInk, family = Inter)
         VSpace(10.dp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (0 until SCHEDULE_DAYS).map { today.plusDays(it) }.forEach { day ->
@@ -227,32 +229,32 @@ fun ScheduleScreen(nav: NavController) {
         VSpace(18.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                StaffLabel("Desde")
+                StaffLabel(tr(R.string.from))
                 VSpace(8.dp)
                 StaffInput(state.from, vm::setFrom, "09:00", keyboardType = KeyboardType.Number)
             }
             Column(Modifier.weight(1f)) {
-                StaffLabel("Hasta")
+                StaffLabel(tr(R.string.to))
                 VSpace(8.dp)
                 StaffInput(state.to, vm::setTo, "13:00", keyboardType = KeyboardType.Number)
             }
         }
         VSpace(16.dp)
-        Txt("Duración de cada turno", 13, color = StaffInk, family = Inter)
+        Txt(tr(R.string.timeSlotDuration), 13, color = StaffInk, family = Inter)
         VSpace(10.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SLOT_MINUTES.forEach { m -> StaffChip("$m min", m == state.minutes) { vm.setMinutes(m) } }
         }
         VSpace(16.dp)
-        Txt(if (count == null) "Revisa las horas." else "Se abrirán $count turnos.", 11, color = Slate400, family = Inter)
+        Txt(if (count == null) tr(R.string.checkTheTimes) else tr(R.string.timeSlotsWillBeOpened, count), 11, color = Slate400, family = Inter)
         VSpace(12.dp)
         Feedback(state.message, state.errorMessage)
-        StaffButton(if (state.isSaving) "Abriendo…" else "Abrir turnos", { vm.submit() }, R.drawable.lucide_ic_calendar)
+        StaffButton(if (state.isSaving) tr(R.string.opening) else tr(R.string.openTimeSlots), { vm.submit() }, R.drawable.lucide_ic_calendar)
         VSpace(24.dp)
-        StaffSectionTitle("Turnos de ese día · ${state.daySlots.size}")
+        StaffSectionTitle(tr(R.string.timeSlotsForThatDay, state.daySlots.size))
         VSpace(12.dp)
-        if (state.isLoading) Txt("Cargando…", 12, color = Slate400, family = Inter)
-        if (!state.isLoading && state.daySlots.isEmpty()) Txt("No hay turnos abiertos ese día.", 12, color = Slate400, family = Inter)
+        if (state.isLoading) Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
+        if (!state.isLoading && state.daySlots.isEmpty()) Txt(tr(R.string.thereAreNoOpenTimeSlotsThatDay), 12, color = Slate400, family = Inter)
         state.daySlots.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { slot ->
@@ -262,7 +264,7 @@ fun ScheduleScreen(nav: NavController) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Txt("${HOUR.format(slot.startDateTime)}–${HOUR.format(slot.endDateTime)}", 11, color = StaffInk, family = Inter)
-                        Txt(if (free) "Libre" else "Reservado", 8, color = if (free) StaffGreen else StaffAccent, family = Inter)
+                        Txt(if (free) tr(R.string.available3) else tr(R.string.booked), 8, color = if (free) StaffGreen else StaffAccent, family = Inter)
                     }
                 }
                 repeat(3 - row.size) { Box(Modifier.weight(1f)) }
@@ -294,7 +296,7 @@ fun ReportsScreen(nav: NavController) {
     val report = state.report
     val monthLabel = MONTH.format(state.month).replaceFirstChar { it.uppercase() }
 
-    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar("Reportes", onBack = { nav.popBackStack() }) }) {
+    StaffScreen(nav = nav, tab = null, showBottomBar = false, topBar = { StaffBackTopBar(tr(R.string.reports), onBack = { nav.popBackStack() }) }) {
         VSpace(16.dp)
         Row(
             Modifier.fillMaxWidth().height(50.dp).staffCard(radius = 16.dp, border = Lavender).padding(horizontal = 16.dp),
@@ -306,16 +308,16 @@ fun ReportsScreen(nav: NavController) {
         }
         VSpace(14.dp)
         if (report == null) {
-            Txt(if (state.isLoading) "Cargando…" else state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
+            Txt(if (state.isLoading) tr(R.string.loading) else state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
             return@StaffScreen
         }
         val max = report.salesHistory.maxOf { it.second }.takeIf { it > 0 } ?: 1.0
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0xFF1E3D79)).padding(20.dp)) {
-            Txt("Ventas cobradas", 9, color = White.copy(alpha = 0.8f), family = Inter)
+            Txt(tr(R.string.paidSales), 9, color = White.copy(alpha = 0.8f), family = Inter)
             VSpace(14.dp)
             Txt(soles(report.sales.totalAmount), 26, color = White, family = Inter)
             VSpace(10.dp)
-            Txt("Ticket promedio ${soles(report.sales.averageTicket)}", 9, color = White.copy(alpha = 0.8f), family = Inter)
+            Txt(tr(R.string.averageSale, soles(report.sales.averageTicket)), 9, color = White.copy(alpha = 0.8f), family = Inter)
             VSpace(16.dp)
             Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
                 report.salesHistory.forEach { (month, total) ->
@@ -337,28 +339,28 @@ fun ReportsScreen(nav: NavController) {
         }
         VSpace(16.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            ReportStat("${report.sales.approvedQuotations}", "Cotizaciones aprobadas", "${report.sales.rejectedQuotations} rechazadas", Modifier.weight(1f))
+            ReportStat("${report.sales.approvedQuotations}", tr(R.string.approvedQuotations), tr(R.string.rejectedCount, report.sales.rejectedQuotations), Modifier.weight(1f))
             val production = report.production
             ReportStat(
                 "${production?.ordersByStatus?.values?.sum() ?: 0}",
-                "Órdenes de trabajo",
-                production?.let { p -> "${p.delayedOrders} atrasadas" + (p.averageFabricationHours?.let { h -> " · ${"%.1f".format(Locale.US, h)} h prom." } ?: "") } ?: "—",
+                tr(R.string.workOrders2),
+                production?.let { p -> tr(R.string.delayedCount, p.delayedOrders) + (p.averageFabricationHours?.let { h -> tr(R.string.hAvg, "%.1f".format(Locale.US, h)) } ?: "") } ?: "—",
                 Modifier.weight(1f),
             )
         }
         VSpace(14.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             val inventory = report.inventory
-            ReportStat("${inventory?.unitsOut ?: 0}", "Unidades vendidas", "${inventory?.unitsIn ?: 0} ingresaron", Modifier.weight(1f))
-            ReportStat("${inventory?.lowStockProducts ?: 0}", "Stock crítico", "monturas bajo el mínimo", Modifier.weight(1f))
+            ReportStat("${inventory?.unitsOut ?: 0}", tr(R.string.unitsSold), tr(R.string.unitsInCount, inventory?.unitsIn ?: 0), Modifier.weight(1f))
+            ReportStat("${inventory?.lowStockProducts ?: 0}", tr(R.string.criticalStock), tr(R.string.framesBelowTheMinimum), Modifier.weight(1f))
         }
         VSpace(22.dp)
-        StaffSectionTitle("Exportar en CSV")
+        StaffSectionTitle(tr(R.string.exportAsCsv))
         VSpace(12.dp)
         Feedback(state.message, state.errorMessage)
-        listOf(ReportKind.SALES to "Ventas", ReportKind.PRODUCTION to "Producción", ReportKind.INVENTORY to "Inventario").forEach { (kind, label) ->
+        listOf(ReportKind.SALES to tr(R.string.salesReportLabel), ReportKind.PRODUCTION to tr(R.string.production), ReportKind.INVENTORY to tr(R.string.inventory)).forEach { (kind, label) ->
             StaffButton(
-                if (state.exporting == kind) "Preparando…" else "Exportar $label",
+                if (state.exporting == kind) tr(R.string.preparing) else tr(R.string.export, label),
                 {
                     vm.export(kind) { csv ->
                         pending = csv

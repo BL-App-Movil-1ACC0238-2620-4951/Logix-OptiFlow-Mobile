@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 enum class UserRole {
     PATIENT,
@@ -78,15 +80,15 @@ class AuthViewModel @Inject constructor(
 
     private fun validate(state: AuthUiState): String? {
         if (state.isRegisterMode && state.role == UserRole.CLINICAL) {
-            return "Las cuentas del personal las crea el administrador de la óptica."
+            return tr(R.string.staffAccountsAreCreatedByTheOpticalStore)
         }
-        if (state.isRegisterMode && state.name.isBlank()) return "Ingresa tu nombre completo."
-        if (!state.email.contains('@')) return "Ingresa un correo válido."
+        if (state.isRegisterMode && state.name.isBlank()) return tr(R.string.enterYourFullName2)
+        if (!state.email.contains('@')) return tr(R.string.enterAValidEmailAddress2)
         if (state.isRegisterMode && state.role == UserRole.PATIENT && state.phone.isBlank()) {
-            return "Ingresa tu teléfono."
+            return tr(R.string.enterYourPhoneNumber2)
         }
-        if (state.password.length < MIN_PASSWORD) return "La contraseña debe tener al menos $MIN_PASSWORD caracteres."
-        if (state.isRegisterMode && !state.acceptedTerms) return "Acepta los Términos de Servicio para continuar."
+        if (state.password.length < MIN_PASSWORD) return tr(R.string.thePasswordMustContainAtLeastCharacters, MIN_PASSWORD)
+        if (state.isRegisterMode && !state.acceptedTerms) return tr(R.string.acceptTheTermsOfServiceToContinue)
         return null
     }
 

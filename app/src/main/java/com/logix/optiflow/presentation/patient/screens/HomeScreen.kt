@@ -90,6 +90,7 @@ import com.logix.optiflow.presentation.theme.WarmGray
 import com.logix.optiflow.presentation.theme.WellnessBg
 import com.logix.optiflow.presentation.theme.WellnessIcon
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 @Composable
 fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltViewModel()) {
@@ -124,7 +125,7 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Txt(
-                    "Hola, ${state.firstName}",
+                    tr(R.string.hello, state.firstName),
                     24,
                     weight = FontWeight.ExtraBold,
                     color = HeaderTitle,
@@ -148,7 +149,7 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
             })
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader("Próxima cita", "Ver todas", onAction = { nav.navigate(Routes.P_APPOINTMENTS) })
+                SectionHeader(tr(R.string.nextAppointment), tr(R.string.viewAll), onAction = { nav.navigate(Routes.P_APPOINTMENTS) })
                 val next = state.nextAppointment
                 if (next != null) {
                     NextAppointmentCard(next) { nav.navigate(Routes.appointment(next.id)) }
@@ -158,11 +159,11 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader("Accesos rápidos")
+                SectionHeader(tr(R.string.quickAccess))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     QuickAccess(
                         icon = R.drawable.lucide_ic_file_text,
-                        title = "Mis recetas",
+                        title = tr(R.string.myPrescriptions),
                         modifier = Modifier.weight(1f),
                         onClick = { nav.navigate(Routes.P_PRESCRIPTION) },
                     ) {
@@ -171,9 +172,9 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
                             HSpace(4.dp)
                             Txt(
                                 when (val count = state.prescriptions.size) {
-                                    0 -> "Sin recetas"
-                                    1 -> "1 receta"
-                                    else -> "$count recetas"
+                                    0 -> tr(R.string.noPrescriptions)
+                                    1 -> tr(R.string.onePrescription)
+                                    else -> tr(R.string.prescriptionsCount, count)
                                 },
                                 10,
                                 weight = FontWeight.Medium,
@@ -183,7 +184,7 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
                     }
                     QuickAccess(
                         icon = R.drawable.lucide_ic_package,
-                        title = "Mis pedidos",
+                        title = tr(R.string.myOrders2),
                         modifier = Modifier.weight(1.1f),
                         onClick = { nav.navigate(Routes.P_ORDERS) },
                     ) {
@@ -194,16 +195,16 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
                                 .background(Emerald50)
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                         ) {
-                            Txt("$active en camino", 10, weight = FontWeight.Bold, color = Emerald600)
+                            Txt(tr(R.string.onTheWay, active), 10, weight = FontWeight.Bold, color = Emerald600)
                         }
                     }
                     QuickAccess(
                         icon = R.drawable.lucide_ic_heart,
-                        title = "Historial",
+                        title = tr(R.string.history),
                         modifier = Modifier.weight(1.1f),
                         onClick = { nav.navigate(Routes.P_HISTORY) },
                     ) {
-                        Txt("Último control", 10, weight = FontWeight.Medium, color = Slate500)
+                        Txt(tr(R.string.lastCheckUp), 10, weight = FontWeight.Medium, color = Slate500)
                     }
                 }
             }
@@ -211,7 +212,7 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
             Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Txt(
-                        "Armazones Destacados",
+                        tr(R.string.featuredFrames),
                         18,
                         weight = FontWeight.SemiBold,
                         color = DeepNavy,
@@ -219,7 +220,7 @@ fun PatientHomeScreen(nav: NavController, catalogVm: CatalogViewModel = hiltView
                         modifier = Modifier.weight(1f),
                     )
                     Txt(
-                        "Ver todos",
+                        tr(R.string.viewAll2),
                         14,
                         weight = FontWeight.Medium,
                         color = Electric,
@@ -263,13 +264,13 @@ private fun TryOnBanner(onClick: () -> Unit) {
                     .background(Teal700)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
-                Txt("PRUEBA VIRTUAL", 11, weight = FontWeight.Bold, color = White, family = Geist)
+                Txt(tr(R.string.virtualTryOn), 11, weight = FontWeight.Bold, color = White, family = Geist)
             }
             VSpace(4.dp)
-            Txt("Prueba tus lentes desde casa", 22, weight = FontWeight.Bold, color = White, family = Poppins, maxLines = 1)
+            Txt(tr(R.string.tryYourGlassesOnFromHome), 22, weight = FontWeight.Bold, color = White, family = Poppins, maxLines = 1)
             VSpace(26.dp)
             Txt(
-                "Usa nuestra cámara AR para ver cómo te quedan",
+                tr(R.string.useOurArCameraToSeeHowThey),
                 13,
                 weight = FontWeight.Bold,
                 color = White.copy(alpha = 0.9f),
@@ -285,7 +286,7 @@ private fun TryOnBanner(onClick: () -> Unit) {
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Txt("Pruebalo ahora", 13, weight = FontWeight.Bold, color = Electric, family = OpenSansCondensed)
+            Txt(tr(R.string.tryNow), 13, weight = FontWeight.Bold, color = Electric, family = OpenSansCondensed)
             HSpace(8.dp)
             LIcon(R.drawable.lucide_ic_chevron_right, Electric, 12.dp)
         }
@@ -308,7 +309,7 @@ private fun NextAppointmentCard(appointment: AppointmentUi, onClick: () -> Unit)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             StatusCapsule(appointment.status)
             Txt(
-                if (appointment.fromApi) appointment.title else "Evaluación visual integral",
+                if (appointment.fromApi) appointment.title else tr(R.string.comprehensiveEyeExamination),
                 14,
                 weight = FontWeight.Bold,
                 color = DeepNavy,
@@ -338,8 +339,8 @@ private fun EmptyAppointmentCard(onBook: () -> Unit) {
         IconTile(R.drawable.lucide_ic_calendar_plus, Periwinkle, Electric, size = 56.dp, iconSize = 24.dp, radius = 16.dp)
         HSpace(14.dp)
         Column(Modifier.weight(1f)) {
-            Txt("No tienes citas próximas", 14, weight = FontWeight.Bold, color = DeepNavy)
-            Txt("Reserva tu evaluación visual", 12, weight = FontWeight.Medium, color = Slate500)
+            Txt(tr(R.string.youHaveNoUpcomingAppointments), 14, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.bookYourEyeExamination), 12, weight = FontWeight.Medium, color = Slate500)
         }
         LIcon(R.drawable.lucide_ic_chevron_right, Slate500, 20.dp)
     }
@@ -407,12 +408,12 @@ private fun WellnessWidget() {
         IconTile(R.drawable.lucide_ic_eye, WellnessIcon, DeepNavy, size = 44.dp, iconSize = 24.dp, radius = 16.dp)
         HSpace(14.dp)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Txt("Es hora de descansar la vista", 12, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.timeToRestYourEyes), 12, weight = FontWeight.Bold, color = DeepNavy)
             androidx.compose.material3.Text(
                 buildAnnotatedString {
-                    append("Aplica la regla ")
+                    append(tr(R.string.followTheRule))
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = NavyBlue)) { append("20-20-20") }
-                    append(": cada 20 minutos\nmira a 6 metros por 20 segundos.")
+                    append(tr(R.string.every20MinutesLook6MetersAwayFor))
                 },
                 style = TextStyle(fontFamily = Jakarta, fontSize = 11.sp, lineHeight = 15.13.sp, color = Slate600),
             )

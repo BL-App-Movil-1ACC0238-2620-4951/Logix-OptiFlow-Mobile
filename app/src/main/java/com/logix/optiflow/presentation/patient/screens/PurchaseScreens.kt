@@ -46,6 +46,7 @@ import com.logix.optiflow.presentation.theme.NavyBlue
 import com.logix.optiflow.presentation.theme.Slate400
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 @Composable
 fun PurchasesScreen(nav: NavController, vm: PatientAccountViewModel = hiltViewModel()) {
@@ -67,7 +68,7 @@ fun PurchasesScreen(nav: NavController, vm: PatientAccountViewModel = hiltViewMo
     PatientScreen(
         nav = nav,
         tab = null,
-        topBar = { PatientDarkTopBar("Mis compras", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.myPurchases), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -77,20 +78,20 @@ fun PurchasesScreen(nav: NavController, vm: PatientAccountViewModel = hiltViewMo
         ) {
             VSpace(24.dp)
             when {
-                state.isLoading -> Txt("Cargando tus compras...", 14, color = Slate500)
+                state.isLoading -> Txt(tr(R.string.loadingYourPurchases), 14, color = Slate500)
                 state.errorMessage != null -> {
                     Txt(state.errorMessage.orEmpty(), 14, color = Slate500)
                     VSpace(10.dp)
-                    Txt("Reintentar", 14, weight = FontWeight.Bold, color = Electric, modifier = Modifier.tap { vm.load() })
+                    Txt(tr(R.string.retry), 14, weight = FontWeight.Bold, color = Electric, modifier = Modifier.tap { vm.load() })
                 }
                 state.purchases.isEmpty() ->
                     Column(Modifier.fillMaxWidth().padding(top = 100.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         IconTile(R.drawable.lucide_ic_receipt, White, NavyBlue, size = 56.dp, iconSize = 22.dp, radius = 16.dp)
                         VSpace(14.dp)
-                        Txt("Aún no tienes compras", 14, weight = FontWeight.Bold, color = Color(0xFF111827))
+                        Txt(tr(R.string.youHaveNoPurchasesYet), 14, weight = FontWeight.Bold, color = Color(0xFF111827))
                         VSpace(4.dp)
                         Txt(
-                            "Cuando compres tus lentes en una óptica, aquí verás tu boleta.",
+                            tr(R.string.whenYouBuyGlassesAtAnOpticalStore),
                             12,
                             color = Slate400,
                             align = TextAlign.Center,
@@ -124,7 +125,7 @@ private fun PurchaseCard(purchase: PurchaseUi, paying: Boolean, onPay: () -> Uni
             IconTile(R.drawable.lucide_ic_receipt, Lavender, Electric, size = 40.dp, iconSize = 18.dp, radius = 12.dp)
             HSpace(12.dp)
             Column(Modifier.weight(1f)) {
-                Txt(purchase.receiptNumber?.let { "Boleta $it" } ?: "Compra sin boleta", 14, weight = FontWeight.Bold, color = DeepNavy)
+                Txt(purchase.receiptNumber?.let { tr(R.string.receipt2, it) } ?: tr(R.string.purchaseWithoutReceipt), 14, weight = FontWeight.Bold, color = DeepNavy)
                 Txt("${purchase.date} · ${purchase.paymentMethod}", 12, color = Slate500)
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -134,12 +135,12 @@ private fun PurchaseCard(purchase: PurchaseUi, paying: Boolean, onPay: () -> Uni
         }
         if (purchase.paymentRejected) {
             VSpace(10.dp)
-            Txt("Tu último pago fue rechazado. Puedes intentarlo de nuevo.", 12, color = ErrorRed)
+            Txt(tr(R.string.yourLastPaymentWasDeclinedYouCanTry), 12, color = ErrorRed)
         }
         if (purchase.payable) {
             VSpace(12.dp)
             SolidButton(
-                text = if (paying) "Abriendo Mercado Pago…" else "Pagar con tarjeta o Yape",
+                text = if (paying) tr(R.string.openingMercadoPago) else tr(R.string.payByCardOrYape),
                 onClick = onPay,
                 modifier = Modifier.fillMaxWidth(),
                 height = 44.dp,
