@@ -930,4 +930,10 @@
     <string name="privacyRights3">Clinical records are kept for the time required by health regulations.</string>
     <string name="termsChangesTitle">8. Changes</string>
     <string name="termsChanges1">If we change these terms we will let you know in the app. Continuing to use it means you accept the new version.</string>
+    <string name="stageNotStarted">Not started</string>
+    <string name="stageInProduction">In production</string>
+    <string name="stageQualityControl">Quality control</string>
+    <string name="stageReady">Ready</string>
+    <string name="stageDelivered">Delivered</string>
+    <string name="timeRange">%1$s to %2$s</string>
 </resources>

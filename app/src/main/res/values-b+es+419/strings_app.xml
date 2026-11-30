@@ -930,4 +930,10 @@
     <string name="privacyRights3">Las historias clínicas se conservan el tiempo que exige la normativa de salud.</string>
     <string name="termsChangesTitle">8. Cambios</string>
     <string name="termsChanges1">Si cambiamos estos términos te avisaremos en la app. Seguir usándola significa que aceptas la nueva versión.</string>
+    <string name="stageNotStarted">Por iniciar</string>
+    <string name="stageInProduction">En producción</string>
+    <string name="stageQualityControl">Control calidad</string>
+    <string name="stageReady">Listos</string>
+    <string name="stageDelivered">Entregados</string>
+    <string name="timeRange">%1$s a %2$s</string>
 </resources>

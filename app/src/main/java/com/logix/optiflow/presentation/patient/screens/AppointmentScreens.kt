@@ -281,7 +281,7 @@ fun AppointmentDetailScreen(nav: NavController, id: String) {
                     HSpace(16.dp)
                     Column {
                         Txt(appointment.title, 18, weight = FontWeight.Bold, color = DeepNavy)
-                        Txt("${appointment.weekday} · ${appointment.time} a ${appointment.endTime}", 13, color = Slate500)
+                        Txt("${appointment.weekday} · " + tr(R.string.timeRange, appointment.time, appointment.endTime), 13, color = Slate500)
                     }
                 }
             }

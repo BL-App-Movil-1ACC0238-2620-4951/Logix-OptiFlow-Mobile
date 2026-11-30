@@ -576,13 +576,13 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
                 ) {
                     Txt("$count", 13, color = if (selected) White else StaffHeader, family = Inter)
                     VSpace(4.dp)
-                    Txt(item.label, 8, color = if (selected) White else StaffInk, family = Inter)
+                    Txt(stageLabel(item), 8, color = if (selected) White else StaffInk, family = Inter)
                 }
             }
         }
         VSpace(26.dp)
         Txt(
-            "${ProductionStage.entries[stage].label} · ${orders.size}",
+            "${stageLabel(ProductionStage.entries[stage])} · ${orders.size}",
             18,
             weight = FontWeight.Bold,
             color = StaffInk,
@@ -597,7 +597,7 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
                     if (order.needsAttention) {
                         StaffPill(tr(R.string.needsAttention), icon = R.drawable.lucide_ic_bell)
                     } else {
-                        StaffPill(ProductionStage.entries[stage].label, icon = R.drawable.lucide_ic_clock)
+                        StaffPill(stageLabel(ProductionStage.entries[stage]), icon = R.drawable.lucide_ic_clock)
                     }
                     androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     Txt(order.code, 9, color = StaffInk, family = Inter)
@@ -629,3 +629,13 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
         VSpace(24.dp)
     }
 }
+
+/** Nombre de la etapa del taller en el idioma elegido. */
+private fun stageLabel(stage: ProductionStage): String =
+    when (stage) {
+        ProductionStage.PENDING -> tr(R.string.stageNotStarted)
+        ProductionStage.IN_WORKSHOP -> tr(R.string.stageInProduction)
+        ProductionStage.QUALITY_CONTROL -> tr(R.string.stageQualityControl)
+        ProductionStage.READY_FOR_DELIVERY -> tr(R.string.stageReady)
+        ProductionStage.DELIVERED -> tr(R.string.stageDelivered)
+    }
