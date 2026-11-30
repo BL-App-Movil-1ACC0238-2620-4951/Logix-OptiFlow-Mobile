@@ -30,8 +30,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
-private val es = Locale("es", "PE")
+private val es = AppText.locale
 
 data class StoreOption(
     val id: UUID?,
@@ -73,7 +76,7 @@ data class BookingUiState(
         get() =
             (selectedDate ?: weekStart).format(DateTimeFormatter.ofPattern("MMMM yyyy", es))
                 .replaceFirstChar { it.titlecase(es) }
-    val patientName: String get() = session?.name?.takeIf { it.isNotBlank() } ?: "Paciente"
+    val patientName: String get() = session?.name?.takeIf { it.isNotBlank() } ?: tr(R.string.patient)
 
     fun hasSlots(date: LocalDate): Boolean = slots.any { it.date == date }
 }
@@ -115,7 +118,7 @@ class BookingViewModel @Inject constructor(
                         name = store.name,
                         address = store.address,
                         distance = location?.let { user -> store.location?.let { distanceLabel(user.distanceKmTo(it)) } },
-                        availability = first?.let { "Disponible ${slotDayLabel(it).replaceFirstChar(Char::lowercase)}" } ?: "Sin turnos libres",
+                        availability = first?.let { tr(R.string.available1, slotDayLabel(it).replaceFirstChar(Char::lowercase)) } ?: tr(R.string.noAvailableTimeSlots),
                         availableToday = first?.atZone(STORE_ZONE)?.toLocalDate() == today,
                     )
                 }
@@ -178,7 +181,7 @@ class BookingViewModel @Inject constructor(
 
     fun continueFromDate() {
         if (_uiState.value.selectedSlot == null) {
-            _uiState.update { it.copy(errorMessage = "Selecciona un horario para continuar.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.selectATimeToContinue)) }
             return
         }
         goToStep(3)
@@ -194,7 +197,7 @@ class BookingViewModel @Inject constructor(
             return
         }
         if (state.session == null) {
-            _uiState.update { it.copy(errorMessage = "Inicia sesión como paciente para reservar.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.logInAsAPatientToBook)) }
             return
         }
         viewModelScope.launch {

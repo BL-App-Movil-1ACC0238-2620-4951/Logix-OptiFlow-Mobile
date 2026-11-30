@@ -59,6 +59,15 @@ import com.logix.optiflow.presentation.theme.Slate300
 import com.logix.optiflow.presentation.theme.Slate400
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.logix.optiflow.presentation.shared.components.LanguagePickerDialog
+import com.logix.optiflow.presentation.shared.components.currentLanguageName
 
 @Composable
 fun ProfileScreen(nav: NavController, accountVm: PatientAccountViewModel = hiltViewModel()) {
@@ -70,7 +79,7 @@ fun ProfileScreen(nav: NavController, accountVm: PatientAccountViewModel = hiltV
         nav = nav,
         tab = PatientTab.PROFILE,
         topBar = {
-            PatientLightTopBar("Mi Perfil", onBack = { nav.popBackStack() }) {
+            PatientLightTopBar(tr(R.string.myProfile), onBack = { nav.popBackStack() }) {
                 Box(
                     Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFE4E9FB)).tap {
                         nav.navigate(Routes.P_SETTINGS)
@@ -112,36 +121,36 @@ fun ProfileScreen(nav: NavController, accountVm: PatientAccountViewModel = hiltV
                 ) {
                     LIcon(R.drawable.lucide_ic_pencil, DeepNavy, 14.dp)
                     HSpace(8.dp)
-                    Txt("Editar perfil", 13, weight = FontWeight.SemiBold, color = DeepNavy)
+                    Txt(tr(R.string.editProfile), 13, weight = FontWeight.SemiBold, color = DeepNavy)
                 }
             }
             VSpace(22.dp)
             PointsCard(account.points)
             VSpace(22.dp)
-            Txt("Mi salud visual", 15, weight = FontWeight.SemiBold, color = DeepNavy)
+            Txt(tr(R.string.myEyeHealth), 15, weight = FontWeight.SemiBold, color = DeepNavy)
             VSpace(10.dp)
             MenuGroup {
-                MenuRow(R.drawable.lucide_ic_heart, "Historial clínico", "Controles y antecedentes") { nav.navigate(Routes.P_HISTORY) }
+                MenuRow(R.drawable.lucide_ic_heart, tr(R.string.clinicalHistory), tr(R.string.followUpsAndMedicalHistory)) { nav.navigate(Routes.P_HISTORY) }
                 Divider(Lavender)
-                MenuRow(R.drawable.lucide_ic_file_text, "Mis recetas", prescriptionsLabel(state.prescriptions.size)) {
+                MenuRow(R.drawable.lucide_ic_file_text, tr(R.string.myPrescriptions), prescriptionsLabel(state.prescriptions.size)) {
                     nav.navigate(Routes.P_PRESCRIPTIONS)
                 }
             }
             VSpace(18.dp)
-            Txt("Cuenta", 15, weight = FontWeight.SemiBold, color = DeepNavy, modifier = Modifier.padding(start = 4.dp))
+            Txt(tr(R.string.account), 15, weight = FontWeight.SemiBold, color = DeepNavy, modifier = Modifier.padding(start = 4.dp))
             VSpace(10.dp)
             MenuGroup {
-                MenuRow(R.drawable.lucide_ic_receipt, "Mis compras", purchasesLabel(account.purchases.size, account.isLoading)) {
+                MenuRow(R.drawable.lucide_ic_receipt, tr(R.string.myPurchases), purchasesLabel(account.purchases.size, account.isLoading)) {
                     nav.navigate(Routes.P_PURCHASES)
                 }
                 Divider(Lavender)
-                MenuRow(R.drawable.lucide_ic_settings, "Configuración", null) { nav.navigate(Routes.P_SETTINGS) }
+                MenuRow(R.drawable.lucide_ic_settings, tr(R.string.settings), null) { nav.navigate(Routes.P_SETTINGS) }
                 Divider(Lavender)
-                MenuRow(R.drawable.lucide_ic_circle_question_mark, "Ayuda y soporte", null) { nav.navigate(Routes.info(InfoTopic.HELP.name)) }
+                MenuRow(R.drawable.lucide_ic_circle_question_mark, tr(R.string.helpAndSupport), null) { nav.navigate(Routes.info(InfoTopic.HELP.name)) }
             }
             VSpace(18.dp)
             SolidButton(
-                "Cerrar sesión",
+                tr(R.string.signOut),
                 onClick = { vm.clearSession { nav.switchRoot(Routes.AUTH) } },
                 background = White,
                 contentColor = Electric,
@@ -152,7 +161,7 @@ fun ProfileScreen(nav: NavController, accountVm: PatientAccountViewModel = hiltV
             )
             VSpace(14.dp)
             Txt(
-                "Lo último que consultaste se guarda en este dispositivo para verlo sin conexión.",
+                tr(R.string.whatYouViewedLastIsSavedOn2),
                 11,
                 color = Slate500,
                 align = TextAlign.Center,
@@ -178,26 +187,26 @@ private fun PointsCard(points: Int?) {
         }
         HSpace(14.dp)
         Column(Modifier.weight(1f)) {
-            Txt("Mis puntos OptiFlow", 13, color = White.copy(alpha = 0.8f))
-            Txt(points?.let { "$it puntos" } ?: "Consultando...", 20, weight = FontWeight.Bold, color = White)
+            Txt(tr(R.string.myOptiflowPoints), 13, color = White.copy(alpha = 0.8f))
+            Txt(points?.let { tr(R.string.pointsCount, it) } ?: tr(R.string.checking), 20, weight = FontWeight.Bold, color = White)
         }
-        Txt("+100 en tu\ncumpleaños", 11, color = White.copy(alpha = 0.8f), align = TextAlign.End)
+        Txt(tr(R.string.value100OnYourBirthday), 11, color = White.copy(alpha = 0.8f), align = TextAlign.End)
     }
 }
 
 private fun prescriptionsLabel(count: Int): String =
     when (count) {
-        0 -> "Aún no tienes recetas"
-        1 -> "1 receta disponible"
-        else -> "$count recetas disponibles"
+        0 -> tr(R.string.youHaveNoPrescriptionsYet)
+        1 -> tr(R.string.value1PrescriptionAvailable)
+        else -> tr(R.string.prescriptionsAvailable, count)
     }
 
 private fun purchasesLabel(count: Int, loading: Boolean): String =
     when {
-        loading -> "Consultando..."
-        count == 0 -> "Aún no tienes compras"
-        count == 1 -> "1 compra"
-        else -> "$count compras"
+        loading -> tr(R.string.checking)
+        count == 0 -> tr(R.string.youHaveNoPurchasesYet)
+        count == 1 -> tr(R.string.onePurchase)
+        else -> tr(R.string.purchasesCount, count)
     }
 
 @Composable
@@ -233,7 +242,7 @@ fun ClinicalHistoryScreen(nav: NavController) {
     PatientScreen(
         nav = nav,
         tab = PatientTab.PROFILE,
-        topBar = { PatientLightTopBar("Historial clínico", onBack = { nav.popBackStack() }) },
+        topBar = { PatientLightTopBar(tr(R.string.clinicalHistory), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -252,21 +261,21 @@ fun ClinicalHistoryScreen(nav: NavController) {
                 IconTile(R.drawable.lucide_ic_eye, White.copy(alpha = 0.15f), White, size = 48.dp, iconSize = 22.dp, radius = 12.dp)
                 HSpace(16.dp)
                 Column {
-                    Txt("Último control", 12, color = White.copy(alpha = 0.75f))
+                    Txt(tr(R.string.lastCheckUp), 12, color = White.copy(alpha = 0.75f))
                     Txt(
-                        latest?.let { prettyDate(it.date) } ?: "Sin controles registrados",
+                        latest?.let { prettyDate(it.date) } ?: tr(R.string.noRecordedFollowUps),
                         18,
                         weight = FontWeight.Bold,
                         color = White,
                     )
-                    if (latest != null) Txt("Próximo control recomendado en 9 meses", 12, color = White.copy(alpha = 0.8f))
+                    if (latest != null) Txt(tr(R.string.nextFollowUpRecommendedIn9Months), 12, color = White.copy(alpha = 0.8f))
                 }
             }
             VSpace(28.dp)
-            Txt("Atenciones", 18, weight = FontWeight.Bold, color = DeepNavy)
+            Txt(tr(R.string.consultations), 18, weight = FontWeight.Bold, color = DeepNavy)
             VSpace(16.dp)
             if (state.history.isEmpty()) {
-                Txt("Aún no tienes atenciones registradas.", 14, color = Slate500)
+                Txt(tr(R.string.youHaveNoRecordedConsultationsYet), 14, color = Slate500)
             }
             state.history.forEachIndexed { index, entry ->
                 Row(Modifier.tap { nav.navigate(Routes.P_PRESCRIPTION) }) {
@@ -301,20 +310,26 @@ fun ClinicalHistoryScreen(nav: NavController) {
     }
 }
 
+/** Convierte "05 NOV 1990" (meses en español) en una fecha larga en el idioma elegido. */
 private fun prettyDate(upper: String): String {
     val months =
         mapOf(
-            "ENE" to "enero", "FEB" to "febrero", "MAR" to "marzo", "ABR" to "abril", "MAY" to "mayo", "JUN" to "junio",
-            "JUL" to "julio", "AGO" to "agosto", "SEP" to "septiembre", "SET" to "septiembre", "OCT" to "octubre",
-            "NOV" to "noviembre", "DIC" to "diciembre",
+            "ENE" to 1, "FEB" to 2, "MAR" to 3, "ABR" to 4, "MAY" to 5, "JUN" to 6,
+            "JUL" to 7, "AGO" to 8, "SEP" to 9, "SET" to 9, "OCT" to 10, "NOV" to 11, "DIC" to 12,
         )
     val parts = upper.split(" ")
-    if (parts.size != 3) return upper
-    return "${parts[0].trimStart('0')} de ${months[parts[1]] ?: parts[1].lowercase()} de ${parts[2]}"
+    val day = parts.getOrNull(0)?.toIntOrNull()
+    val month = months[parts.getOrNull(1)]
+    val year = parts.getOrNull(2)?.toIntOrNull()
+    if (parts.size != 3 || day == null || month == null || year == null) return upper
+    val date = runCatching { LocalDate.of(year, month, day) }.getOrNull() ?: return upper
+    return date.format(DateTimeFormatter.ofPattern(tr(R.string.datePatternFullDate), AppText.locale))
 }
 
 @Composable
 fun SettingsScreen(nav: NavController, staff: Boolean = false) {
+    var pickLanguage by remember { mutableStateOf(false) }
+    if (pickLanguage) LanguagePickerDialog { pickLanguage = false }
 
     val content: @Composable ColumnScope.() -> Unit = {
         Column(
@@ -323,29 +338,28 @@ fun SettingsScreen(nav: NavController, staff: Boolean = false) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
         ) {
-            Txt("Preferencias", 15, weight = FontWeight.Bold, color = DeepNavy, modifier = Modifier.padding(start = 4.dp))
+            Txt(tr(R.string.preferences), 15, weight = FontWeight.Bold, color = DeepNavy, modifier = Modifier.padding(start = 4.dp))
             VSpace(10.dp)
             MenuGroup {
-                MenuRow(R.drawable.lucide_ic_bell, "Notificaciones", "Citas, pedidos y recordatorios") {
+                MenuRow(R.drawable.lucide_ic_bell, tr(R.string.notifications), tr(R.string.appointmentsOrdersAndReminders)) {
                     if (!staff) nav.navigate(Routes.P_NOTIFICATIONS) else nav.navigate(Routes.S_ALERTS)
                 }
                 Divider(Lavender)
-                MenuRow(R.drawable.lucide_ic_lock, "Privacidad y seguridad", null) { nav.navigate(Routes.info(InfoTopic.PRIVACY.name, staff)) }
+                MenuRow(R.drawable.lucide_ic_lock, tr(R.string.privacyAndSecurity), null) { nav.navigate(Routes.info(InfoTopic.PRIVACY.name, staff)) }
                 Divider(Lavender)
-                MenuRow(R.drawable.lucide_ic_circle_question_mark, "Ayuda y documentación", null) { nav.navigate(Routes.info(InfoTopic.HELP.name, staff)) }
+                MenuRow(R.drawable.lucide_ic_circle_question_mark, tr(R.string.helpAndDocumentation), null) { nav.navigate(Routes.info(InfoTopic.HELP.name, staff)) }
             }
             VSpace(22.dp)
-            Txt("Aplicación", 15, weight = FontWeight.Bold, color = DeepNavy, modifier = Modifier.padding(start = 4.dp))
+            Txt(tr(R.string.application), 15, weight = FontWeight.Bold, color = DeepNavy, modifier = Modifier.padding(start = 4.dp))
             VSpace(10.dp)
             MenuGroup {
-                // La app solo está en español: se muestra como dato, sin flecha.
-                MenuRow(R.drawable.lucide_ic_settings, "Idioma", "Español", trailing = {}) {}
+                MenuRow(R.drawable.lucide_ic_settings, tr(R.string.language), currentLanguageName()) { pickLanguage = true }
                 Divider(Lavender)
-                MenuRow(R.drawable.lucide_ic_file_text, "Términos y privacidad", null) { nav.navigate(Routes.info(InfoTopic.TERMS.name, staff)) }
+                MenuRow(R.drawable.lucide_ic_file_text, tr(R.string.termsAndPrivacy), null) { nav.navigate(Routes.info(InfoTopic.TERMS.name, staff)) }
             }
             VSpace(36.dp)
             Txt(
-                "OptiFlow · Versión 1.0.0",
+                tr(R.string.optiflowVersion100),
                 12,
                 color = Slate300,
                 align = TextAlign.Center,
@@ -356,14 +370,14 @@ fun SettingsScreen(nav: NavController, staff: Boolean = false) {
 
     if (staff) {
         com.logix.optiflow.presentation.shared.components.ScreenFrame(
-            topBar = { PatientLightTopBar("Configuración", onBack = { nav.popBackStack() }) },
+            topBar = { PatientLightTopBar(tr(R.string.settings), onBack = { nav.popBackStack() }) },
             content = content,
         )
     } else {
         PatientScreen(
             nav = nav,
             tab = PatientTab.PROFILE,
-            topBar = { PatientLightTopBar("Configuración", onBack = { nav.popBackStack() }) },
+            topBar = { PatientLightTopBar(tr(R.string.settings), onBack = { nav.popBackStack() }) },
             content = content,
         )
     }

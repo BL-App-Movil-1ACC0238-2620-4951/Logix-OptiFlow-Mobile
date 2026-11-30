@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class NotificationSectionUi(
     val title: String,
@@ -56,7 +58,7 @@ class NotificationsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val session = getPatientSession()
             if (session == null) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Inicia sesión para ver tus notificaciones.") }
+                _uiState.update { it.copy(isLoading = false, errorMessage = tr(R.string.signInToViewYourNotifications)) }
                 return@launch
             }
             getNotifications(session.patientId)
@@ -127,13 +129,13 @@ class NotificationsViewModel @Inject constructor(
         }
         val sections = mutableListOf<NotificationSectionUi>()
         if (todayItems.isNotEmpty()) {
-            sections.add(NotificationSectionUi(title = "Hoy", items = todayItems))
+            sections.add(NotificationSectionUi(title = tr(R.string.today), items = todayItems))
         }
         if (yesterdayItems.isNotEmpty()) {
-            sections.add(NotificationSectionUi(title = "Ayer", items = yesterdayItems))
+            sections.add(NotificationSectionUi(title = tr(R.string.yesterday), items = yesterdayItems))
         }
         if (olderItems.isNotEmpty()) {
-            sections.add(NotificationSectionUi(title = "Anteriores", items = olderItems))
+            sections.add(NotificationSectionUi(title = tr(R.string.past), items = olderItems))
         }
         return sections
     }
@@ -141,10 +143,10 @@ class NotificationsViewModel @Inject constructor(
     private fun formatRelativeTime(instant: Instant): String {
         val hours = ChronoUnit.HOURS.between(instant, Instant.now())
         return when {
-            hours < 1 -> "Hace un momento"
-            hours < 24 -> "Hace $hours h"
-            hours < 48 -> "Ayer"
-            else -> "Hace ${ChronoUnit.DAYS.between(instant, Instant.now())} días"
+            hours < 1 -> tr(R.string.justNow)
+            hours < 24 -> tr(R.string.hAgo, hours)
+            hours < 48 -> tr(R.string.yesterday)
+            else -> tr(R.string.daysAgo, ChronoUnit.DAYS.between(instant, Instant.now()))
         }
     }
 }

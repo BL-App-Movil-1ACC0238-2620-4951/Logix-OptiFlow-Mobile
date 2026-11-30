@@ -44,21 +44,22 @@ import com.logix.optiflow.presentation.theme.StaffHeader
 import com.logix.optiflow.presentation.theme.StaffMuted
 import com.logix.optiflow.presentation.theme.StaffSubtle
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 enum class PatientTab(val label: String, @param:DrawableRes val icon: Int) {
-    HOME("Inicio", R.drawable.lucide_ic_house),
-    SEARCH("Buscar", R.drawable.lucide_ic_glasses),
-    APPOINTMENTS("Citas", R.drawable.lucide_ic_calendar),
-    ORDERS("Pedidos", R.drawable.lucide_ic_package),
-    PROFILE("Perfil", R.drawable.lucide_ic_user),
+    HOME(tr(R.string.home), R.drawable.lucide_ic_house),
+    SEARCH(tr(R.string.search), R.drawable.lucide_ic_glasses),
+    APPOINTMENTS(tr(R.string.appointmentsTab), R.drawable.lucide_ic_calendar),
+    ORDERS(tr(R.string.orders), R.drawable.lucide_ic_package),
+    PROFILE(tr(R.string.profile), R.drawable.lucide_ic_user),
 }
 
 enum class StaffTab(val label: String, @param:DrawableRes val icon: Int) {
-    HOME("Inicio", R.drawable.lucide_ic_house),
-    AGENDA("Citas", R.drawable.lucide_ic_calendar),
-    PATIENTS("Pacientes", R.drawable.lucide_ic_users),
-    INVENTORY("Inventario", R.drawable.lucide_ic_layout_grid),
-    MORE("Más", R.drawable.lucide_ic_ellipsis),
+    HOME(tr(R.string.home), R.drawable.lucide_ic_house),
+    AGENDA(tr(R.string.agendaTab), R.drawable.lucide_ic_calendar),
+    PATIENTS(tr(R.string.patients), R.drawable.lucide_ic_users),
+    INVENTORY(tr(R.string.inventory), R.drawable.lucide_ic_layout_grid),
+    MORE(tr(R.string.more), R.drawable.lucide_ic_ellipsis),
 }
 
 /** Ajusta el color de los iconos de la barra de estado según el fondo de la cabecera. */

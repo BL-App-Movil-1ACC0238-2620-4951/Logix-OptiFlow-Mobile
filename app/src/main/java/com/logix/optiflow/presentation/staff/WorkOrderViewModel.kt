@@ -27,22 +27,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 /** Nombre en español de cada etapa de la orden. */
 fun workOrderStatusLabel(status: String): String =
     when (status) {
-        WorkOrderStatus.PENDING -> "Pendiente"
-        WorkOrderStatus.IN_WORKSHOP -> "En taller"
-        WorkOrderStatus.QUALITY_CONTROL -> "Control de calidad"
-        WorkOrderStatus.READY_FOR_DELIVERY -> "Lista para entrega"
-        WorkOrderStatus.DELIVERED -> "Entregada"
+        WorkOrderStatus.PENDING -> tr(R.string.pending)
+        WorkOrderStatus.IN_WORKSHOP -> tr(R.string.workshopStatus)
+        WorkOrderStatus.QUALITY_CONTROL -> tr(R.string.qualityControlStatus)
+        WorkOrderStatus.READY_FOR_DELIVERY -> tr(R.string.readyForDeliveryStatus)
+        WorkOrderStatus.DELIVERED -> tr(R.string.delivered)
         else -> status
     }
 
 /** "17 nov 2026" a partir de una fecha ISO del backend. */
 fun workOrderDate(iso: String?): String? =
     iso?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
-        ?.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es-PE")))
+        ?.format(DateTimeFormatter.ofPattern("d MMM yyyy", AppText.locale))
         ?.replace(".", "")
 
 data class WorkOrderUiState(
@@ -88,7 +91,7 @@ class WorkOrderViewModel @Inject constructor(
 
     fun load() {
         val id = orderId ?: run {
-            _uiState.update { it.copy(isLoading = false, errorMessage = "No se encontró la orden.") }
+            _uiState.update { it.copy(isLoading = false, errorMessage = tr(R.string.theOrderWasNotFound)) }
             return
         }
         viewModelScope.launch {
@@ -101,18 +104,18 @@ class WorkOrderViewModel @Inject constructor(
         }
     }
 
-    fun assign(technicianId: UUID) = run("Técnico asignado.") { assignTechnician(it, technicianId) }
+    fun assign(technicianId: UUID) = run(tr(R.string.technicianAssigned)) { assignTechnician(it, technicianId) }
 
-    fun sendTo(laboratoryId: UUID) = run("Orden enviada al laboratorio.") { sendToLaboratory(it, laboratoryId) }
+    fun sendTo(laboratoryId: UUID) = run(tr(R.string.orderSentToTheLaboratory)) { sendToLaboratory(it, laboratoryId) }
 
-    fun completeAllLenses() = run("Lentes marcados como fabricados.") { completeLenses(it) }
+    fun completeAllLenses() = run(tr(R.string.lensesMarkedAsManufactured)) { completeLenses(it) }
 
-    fun completeLens(lensId: UUID) = run("Lente marcado como fabricado.") { completeLenses(it, listOf(lensId)) }
+    fun completeLens(lensId: UUID) = run(tr(R.string.lensMarkedAsManufactured)) { completeLenses(it, listOf(lensId)) }
 
     /** Avanza a la siguiente etapa del Kanban; en READY_FOR_DELIVERY registra la entrega. */
     fun advance() {
         val next = _uiState.value.order?.status?.let(WorkOrderStatus::next) ?: return
-        val done = if (next == WorkOrderStatus.DELIVERED) "Entrega registrada." else "Orden en ${workOrderStatusLabel(next).lowercase()}."
+        val done = if (next == WorkOrderStatus.DELIVERED) tr(R.string.deliveryRecorded) else tr(R.string.orderMovedTo, workOrderStatusLabel(next).lowercase())
         run(done) { updateStatus(it, next) }
     }
 
@@ -126,21 +129,21 @@ class WorkOrderViewModel @Inject constructor(
         val state = _uiState.value
         val reason = state.delayReason.trim()
         if (reason.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Escribe el motivo del retraso.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterTheReasonForTheDelay)) }
             return
         }
         val date =
             runCatching { LocalDate.parse(state.delayDate, DateTimeFormatter.ofPattern("dd/MM/yyyy")) }.getOrNull()
         val current = state.order?.estimatedDeliveryDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         if (date == null) {
-            _uiState.update { it.copy(errorMessage = "Escribe la nueva fecha como dd/mm/aaaa.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterTheNewDateAsDdMmYyyy)) }
             return
         }
         if (date.isBefore(LocalDate.now(STORE_ZONE)) || (current != null && !date.isAfter(current))) {
-            _uiState.update { it.copy(errorMessage = "La nueva fecha debe ser posterior a la entrega actual.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.theNewDateMustBeLaterThanThe)) }
             return
         }
-        run("Retraso reportado; se avisó al paciente.", closeDelay = true) { notifyDelay(it, reason, date.toString()) }
+        run(tr(R.string.delayReportedThePatientWasNotified), closeDelay = true) { notifyDelay(it, reason, date.toString()) }
     }
 
     private fun run(done: String, closeDelay: Boolean = false, call: suspend (UUID) -> Result<WorkOrder>) {

@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class SuppliersUiState(
     val isLoading: Boolean = true,
@@ -48,7 +50,7 @@ class SuppliersViewModel @Inject constructor(
     fun register() {
         val s = _uiState.value
         if (s.name.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Escribe el nombre del proveedor.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterTheSupplierSName)) }
             return
         }
         if (s.isSaving) return
@@ -62,7 +64,7 @@ class SuppliersViewModel @Inject constructor(
                             suppliers = (it.suppliers + added).sortedBy { x -> x.name.lowercase() },
                             name = "",
                             contact = "",
-                            message = "Proveedor ${added.name} registrado.",
+                            message = tr(R.string.supplierRegistered, added.name),
                         )
                     }
                 }

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class ReportsUiState(
     val isLoading: Boolean = true,
@@ -72,5 +74,5 @@ class ReportsViewModel @Inject constructor(
     }
 
     fun saved(ok: Boolean) =
-        _uiState.update { it.copy(message = if (ok) "Reporte guardado." else null, errorMessage = if (ok) null else "No se pudo guardar el archivo.") }
+        _uiState.update { it.copy(message = if (ok) tr(R.string.reportSaved) else null, errorMessage = if (ok) null else tr(R.string.theFileCouldNotBeSaved)) }
 }

@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 data class StaffPrescriptionUi(
     val dateLabel: String,
@@ -139,11 +142,11 @@ class StaffPatientRecordViewModel @Inject constructor(
                             statusLabel = workOrderStatusLabel(o.status),
                             step = WorkOrderStatus.ORDER.indexOf(o.status) + 1,
                             detail = o.lenses.firstOrNull()?.specifications?.substringAfter("| ", "")?.ifBlank { null }
-                                ?.let { t -> "${o.lenses.size} lentes · $t" } ?: "${o.lenses.size} lentes",
+                                ?.let { t -> tr(R.string.lensesCountDetail, o.lenses.size, t) } ?: tr(R.string.lensesCount, o.lenses.size),
                             dueLabel =
-                                if (o.status == WorkOrderStatus.DELIVERED) "Entregada"
-                                else "Entrega estimada: ${workOrderDate(o.estimatedDeliveryDate) ?: "sin fecha"}" +
-                                    if (o.delayed) " (atrasada)" else "",
+                                if (o.status == WorkOrderStatus.DELIVERED) tr(R.string.delivered)
+                                else tr(R.string.estimatedDelivery2, workOrderDate(o.estimatedDeliveryDate) ?: tr(R.string.noDate2)) +
+                                    if (o.delayed) " (" + tr(R.string.delayedLower) + ")" else "",
                         )
                     },
                     prescription = latest?.let { record ->
@@ -156,8 +159,8 @@ class StaffPatientRecordViewModel @Inject constructor(
                             date = start.toLocalDate(),
                             day = start.dayOfMonth.toString(),
                             month = MONTH_FORMAT.format(start).replace(".", "").uppercase(ES),
-                            statusLabel = if (appointment.status == "PENDING") "Pendiente" else "Confirmada",
-                            timeLabel = TIME_FORMAT.format(start) + " · Evaluación visual",
+                            statusLabel = if (appointment.status == "PENDING") tr(R.string.pending) else tr(R.string.confirmed),
+                            timeLabel = TIME_FORMAT.format(start) + tr(R.string.visualAssessment),
                             canStartCare = start.toLocalDate() == LocalDate.now(STORE_ZONE),
                         )
                     },
@@ -201,11 +204,11 @@ class StaffPatientRecordViewModel @Inject constructor(
                     openSales = sales.mapIndexed { index, sale ->
                         StaffOpenSaleUi(
                             id = sale.id.toString(),
-                            statusLabel = if (sale.status == SaleStatus.PAID) "Pagada · por cerrar" else "Pendiente de pago",
+                            statusLabel = if (sale.status == SaleStatus.PAID) tr(R.string.paidAwaitingClosure) else tr(R.string.awaitingPayment),
                             detail = listOfNotNull(
                                 sale.date?.let { DATE_FORMAT.format(it.atZone(STORE_ZONE)) },
                                 totals[index]?.let { String.format(Locale.US, "S/ %.2f", it) },
-                            ).joinToString(" · ").ifBlank { "Venta registrada" },
+                            ).joinToString(" · ").ifBlank { tr(R.string.saleRecorded) },
                         )
                     },
                 )
@@ -215,16 +218,16 @@ class StaffPatientRecordViewModel @Inject constructor(
 
     private fun OpticalPrescription.toUi(date: Instant?): StaffPrescriptionUi =
         StaffPrescriptionUi(
-            dateLabel = date?.let { DATE_FORMAT.format(it.atZone(STORE_ZONE)) } ?: "Sin fecha",
+            dateLabel = date?.let { DATE_FORMAT.format(it.atZone(STORE_ZONE)) } ?: tr(R.string.noDate),
             rightEye = "${sphereOD.diopters()} / ${cylinderOD.diopters()}",
-            rightDetail = "Eje ${axisOD ?: 0}°",
+            rightDetail = tr(R.string.axis2, axisOD ?: 0),
             leftEye = "${sphereOS.diopters()} / ${cylinderOS.diopters()}",
-            leftDetail = "Eje ${axisOS ?: 0}°",
+            leftDetail = tr(R.string.axis2, axisOS ?: 0),
             note =
                 listOfNotNull(
-                    addition?.let { "Adición +${String.format(Locale.US, "%.2f", it)}" },
+                    addition?.let { tr(R.string.addition2, String.format(Locale.US, "%.2f", it)) },
                     treatment,
-                    recommendedFrameType?.let { "Montura: $it" },
+                    recommendedFrameType?.let { tr(R.string.frame3, it) },
                 ).joinToString(" · ").ifBlank { null },
         )
 
@@ -234,7 +237,7 @@ class StaffPatientRecordViewModel @Inject constructor(
     }
 
     private companion object {
-        val ES = Locale("es", "PE")
+        val ES = AppText.locale
         val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", ES)
         val MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", ES)
         val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")

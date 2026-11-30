@@ -39,6 +39,7 @@ import com.logix.optiflow.presentation.shared.distanceLabel
 import com.logix.optiflow.presentation.shared.firstSlotLabel
 import com.logix.optiflow.presentation.theme.DeepNavy
 import com.logix.optiflow.presentation.theme.Slate500
+import com.logix.optiflow.i18n.tr
 
 /** Mapa a pantalla completa con todas las ópticas; al tocar un pin se puede reservar ahí. */
 @Composable
@@ -58,7 +59,7 @@ fun StoreMapScreen(nav: NavController) {
     PatientScreen(
         nav = nav,
         tab = PatientTab.SEARCH,
-        topBar = { PatientLightTopBar("Mapa de ópticas", onBack = { nav.popBackStack() }) },
+        topBar = { PatientLightTopBar(tr(R.string.opticalStoreMap), onBack = { nav.popBackStack() }) },
     ) {
         Box(Modifier.fillMaxSize()) {
             StoreMap(
@@ -83,11 +84,11 @@ fun StoreMapScreen(nav: NavController) {
                         Txt(selected.address, 12, color = Slate500, maxLines = 2)
                         val details = listOfNotNull(
                             state.distanceKm(selected)?.let(::distanceLabel),
-                            state.firstSlots[selected.id]?.let { "Primer turno: ${firstSlotLabel(it)}" } ?: "Sin turnos libres",
+                            state.firstSlots[selected.id]?.let { tr(R.string.firstTimeSlot, firstSlotLabel(it)) } ?: tr(R.string.noAvailableTimeSlots),
                         )
                         Txt(details.joinToString(" · "), 12, color = Slate500)
                         SolidButton(
-                            text = "Reservar cita",
+                            text = tr(R.string.bookAppointment),
                             onClick = { nav.navigate(Routes.book(selected.id)) },
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                             height = 44.dp,
@@ -97,7 +98,7 @@ fun StoreMapScreen(nav: NavController) {
                     }
                 } else {
                     Txt(
-                        "Toca un pin para ver la óptica",
+                        tr(R.string.tapAPinToViewTheOpticalStore),
                         12,
                         weight = FontWeight.Bold,
                         color = DeepNavy,

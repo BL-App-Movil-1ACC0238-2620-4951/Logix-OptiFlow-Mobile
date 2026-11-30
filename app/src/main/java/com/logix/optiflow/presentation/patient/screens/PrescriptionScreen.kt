@@ -59,6 +59,7 @@ import com.logix.optiflow.presentation.theme.Slate300
 import com.logix.optiflow.presentation.theme.Slate400
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 private val Ink = Color(0xFF111827)
 private val TableBorder = Color(0xFFCBD5E1)
@@ -71,12 +72,12 @@ private fun NoPrescription(nav: NavController) {
     PatientScreen(
         nav = nav,
         tab = null,
-        topBar = { PatientDarkTopBar("Receta óptica", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.opticalPrescription), onBack = { nav.popBackStack() }) },
     ) {
         Column(Modifier.fillMaxWidth().padding(24.dp)) {
-            Txt("Aún no tienes una receta registrada.", 16, weight = FontWeight.Bold, color = NavyBlue)
+            Txt(tr(R.string.youHaveNoRecordedPrescriptionYet), 16, weight = FontWeight.Bold, color = NavyBlue)
             VSpace(8.dp)
-            Txt("Aparecerá aquí después de tu evaluación visual en la óptica.", 13, color = Slate500)
+            Txt(tr(R.string.itWillAppearHereAfterYourEyeExamination), 13, color = Slate500)
         }
     }
 }
@@ -92,7 +93,7 @@ fun PrescriptionListScreen(nav: NavController) {
     PatientScreen(
         nav = nav,
         tab = null,
-        topBar = { PatientDarkTopBar("Mis recetas", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.myPrescriptions), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -101,7 +102,7 @@ fun PrescriptionListScreen(nav: NavController) {
                 .padding(horizontal = 24.dp),
         ) {
             VSpace(24.dp)
-            if (state.isLoading) Txt("Cargando tus recetas...", 14, color = Slate500)
+            if (state.isLoading) Txt(tr(R.string.loadingYourPrescriptions), 14, color = Slate500)
             state.prescriptions.forEachIndexed { index, item ->
                 Row(
                     Modifier
@@ -114,7 +115,7 @@ fun PrescriptionListScreen(nav: NavController) {
                     IconTile(R.drawable.lucide_ic_file_text, Lavender, Electric, size = 40.dp, iconSize = 18.dp, radius = 12.dp)
                     HSpace(12.dp)
                     Column(Modifier.weight(1f)) {
-                        Txt(if (index == 0) "Receta vigente" else "Receta anterior", 14, weight = FontWeight.Bold, color = DeepNavy)
+                        Txt(if (index == 0) tr(R.string.currentPrescription) else tr(R.string.previousPrescription), 14, weight = FontWeight.Bold, color = DeepNavy)
                         Txt("${item.date} · ${item.summary}", 12, color = Slate500)
                     }
                     LIcon(R.drawable.lucide_ic_chevron_right, Slate400, 18.dp)
@@ -130,13 +131,13 @@ private fun LoadingPrescription(nav: NavController, error: String?, onRetry: () 
     PatientScreen(
         nav = nav,
         tab = null,
-        topBar = { PatientDarkTopBar("Receta óptica", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.opticalPrescription), onBack = { nav.popBackStack() }) },
     ) {
         Column(Modifier.fillMaxWidth().padding(24.dp)) {
-            Txt(error ?: "Cargando receta...", 14, color = Slate500)
+            Txt(error ?: tr(R.string.loadingPrescription), 14, color = Slate500)
             if (error != null) {
                 VSpace(10.dp)
-                Txt("Reintentar", 14, weight = FontWeight.Bold, color = Electric, modifier = Modifier.tap(onRetry))
+                Txt(tr(R.string.retry), 14, weight = FontWeight.Bold, color = Electric, modifier = Modifier.tap(onRetry))
             }
         }
     }
@@ -169,7 +170,7 @@ fun PrescriptionScreen(nav: NavController, recordId: String? = null) {
     PatientScreen(
         nav = nav,
         tab = null,
-        topBar = { PatientDarkTopBar("Receta óptica", onBack = { nav.popBackStack() }) },
+        topBar = { PatientDarkTopBar(tr(R.string.opticalPrescription), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -192,7 +193,7 @@ fun PrescriptionScreen(nav: NavController, recordId: String? = null) {
                 }
                 HSpace(16.dp)
                 Column {
-                    Txt(if (isCurrent) "Tu receta más reciente" else "Receta anterior", 17, weight = FontWeight.Bold, color = DeepNavy)
+                    Txt(if (isCurrent) tr(R.string.yourLatestPrescription) else tr(R.string.previousPrescription), 17, weight = FontWeight.Bold, color = DeepNavy)
                     Txt(rx.issuedLabel, 13, color = Slate500)
                 }
             }
@@ -207,18 +208,18 @@ fun PrescriptionScreen(nav: NavController, recordId: String? = null) {
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Soft).padding(12.dp),
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Txt("Paciente", 11, color = Slate400)
+                        Txt(tr(R.string.patient), 11, color = Slate400)
                         Txt(rx.patientName, 13, weight = FontWeight.Bold, color = Ink)
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Txt("Fecha", 11, color = Slate400)
+                        Txt(tr(R.string.date), 11, color = Slate400)
                         Txt(rx.date, 14, weight = FontWeight.Bold, color = Ink)
                     }
                 }
                 VSpace(14.dp)
                 PrescriptionTable(values)
                 VSpace(16.dp)
-                SectionCaption("DIAGNÓSTICOS ASOCIADOS")
+                SectionCaption(tr(R.string.relatedDiagnoses))
                 VSpace(10.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     rx.diagnoses.forEach { DiagnosisChip(it) }
@@ -226,7 +227,7 @@ fun PrescriptionScreen(nav: NavController, recordId: String? = null) {
                 VSpace(12.dp)
                 ThinDivider()
                 VSpace(10.dp)
-                SectionCaption("OBSERVACIONES E INDICACIÓN")
+                SectionCaption(tr(R.string.notesAndInstructions))
                 VSpace(8.dp)
                 Txt(rx.observations, 13, color = Color(0xFF374151), lineHeight = 19.sp)
                 VSpace(14.dp)
@@ -242,13 +243,13 @@ fun PrescriptionScreen(nav: NavController, recordId: String? = null) {
                 VSpace(12.dp)
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
-                        Txt("Optometrista de OptiFlow", 12, weight = FontWeight.Bold, color = Ink)
-                        Txt("Receta emitida en la óptica", 10, color = Slate400)
+                        Txt(tr(R.string.optiflowOptometrist), 12, weight = FontWeight.Bold, color = Ink)
+                        Txt(tr(R.string.prescriptionIssuedAtTheOpticalStore), 10, color = Slate400)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.width(80.dp).height(1.dp).background(Ink))
                         VSpace(4.dp)
-                        Txt("Firma profesional", 9, color = Slate400)
+                        Txt(tr(R.string.professionalSignature), 9, color = Slate400)
                     }
                 }
             }
@@ -256,7 +257,7 @@ fun PrescriptionScreen(nav: NavController, recordId: String? = null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 LIcon(R.drawable.lucide_ic_shield_check, Slate500, 16.dp)
                 HSpace(8.dp)
-                Txt("Tus datos de salud se almacenan de forma segura.", 12, color = Slate500)
+                Txt(tr(R.string.yourHealthDataIsStoredSecurely), 12, color = Slate500)
             }
             VSpace(16.dp)
         }
@@ -268,14 +269,14 @@ private fun PrescriptionTable(values: List<String>) {
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.fillMaxWidth().clip(shape).border(1.dp, TableBorder, shape)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            HeaderCell("Ojo", null, 1.3f)
-            HeaderCell("Esfera", "SPH", 1f)
-            HeaderCell("Cilindro", "CYL", 1f)
-            HeaderCell("Eje", "AXIS", 0.8f)
-            HeaderCell("Prisma", null, 1f)
-            HeaderCell("Adición", "ADD", 1f, last = true)
+            HeaderCell(tr(R.string.eye), null, 1.3f)
+            HeaderCell(tr(R.string.sphere), "SPH", 1f)
+            HeaderCell(tr(R.string.cylinder), "CYL", 1f)
+            HeaderCell(tr(R.string.axis), "AXIS", 0.8f)
+            HeaderCell(tr(R.string.prism), null, 1f)
+            HeaderCell(tr(R.string.addition), "ADD", 1f, last = true)
         }
-        listOf("R (OD)" to "Derecho", "L (OI)" to "Izquierdo").forEachIndexed { row, (eye, side) ->
+        listOf("R (OD)" to tr(R.string.right), tr(R.string.lOs) to tr(R.string.left)).forEachIndexed { row, (eye, side) ->
             Box(Modifier.fillMaxWidth().height(1.dp).background(TableBorder))
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 Cell(1.3f) {

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class NewFrameUiState(
     val sku: String = "",
@@ -92,9 +94,9 @@ class NewFrameViewModel @Inject constructor(
         val price = s.price.toDoubleOrNull()
         val error =
             when {
-                s.sku.isBlank() -> "Escribe el SKU de la montura."
-                s.name.isBlank() -> "Escribe el nombre de la montura."
-                price == null || price <= 0.0 -> "Escribe un precio mayor que cero."
+                s.sku.isBlank() -> tr(R.string.enterTheFrameSSku)
+                s.name.isBlank() -> tr(R.string.enterTheFrameSName)
+                price == null || price <= 0.0 -> tr(R.string.enterAPriceGreaterThanZero)
                 else -> null
             }
         if (error != null) {
@@ -104,11 +106,11 @@ class NewFrameViewModel @Inject constructor(
         val units = s.quantity.toIntOrNull() ?: 0
         val store = storeId
         if (s.withStock && units > MAX_REPLENISHMENT) {
-            _uiState.update { it.copy(errorMessage = "Se pueden ingresar hasta $MAX_REPLENISHMENT unidades.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.upToUnitsCanBeAdded, MAX_REPLENISHMENT)) }
             return
         }
         if (s.withStock && units > 0 && (s.supplierId == null || store == null)) {
-            _uiState.update { it.copy(errorMessage = "Elige el proveedor de las unidades.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.chooseTheSupplierForTheseUnits)) }
             return
         }
         val initial =
@@ -126,7 +128,7 @@ class NewFrameViewModel @Inject constructor(
                         // La montura ya existe; se abre su detalle y el stock se ingresa desde ahí.
                         val reason = e.cause?.toUserMessage().orEmpty()
                         _uiState.update {
-                            it.copy(isSaving = false, createdSku = e.frame.sku, errorMessage = "La montura se creó, pero no se ingresó su stock. $reason".trim())
+                            it.copy(isSaving = false, createdSku = e.frame.sku, errorMessage = tr(R.string.theFrameWasCreatedButItsStockWas, reason).trim())
                         }
                     } else {
                         _uiState.update { it.copy(isSaving = false, errorMessage = e.toUserMessage()) }

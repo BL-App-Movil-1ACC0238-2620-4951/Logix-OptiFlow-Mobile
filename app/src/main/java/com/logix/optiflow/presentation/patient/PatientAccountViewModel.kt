@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 data class PurchaseUi(
     val id: String,
@@ -112,7 +115,7 @@ class PatientAccountViewModel @Inject constructor(
     private fun toPurchaseUi(sale: Sale, pendingTotal: Double?): PurchaseUi =
         PurchaseUi(
             id = sale.id.toString(),
-            date = sale.date?.let { dateFormat.format(it) } ?: "Sin fecha",
+            date = sale.date?.let { dateFormat.format(it) } ?: tr(R.string.noDate),
             amount = (sale.amount ?: pendingTotal)?.let { String.format(Locale.US, "S/ %.2f", it) } ?: "—",
             paymentMethod = methodLabel(sale.paymentMethod),
             status = statusLabel(sale.status),
@@ -123,23 +126,23 @@ class PatientAccountViewModel @Inject constructor(
 
     private fun methodLabel(raw: String?): String =
         when (raw?.uppercase(Locale.US)) {
-            null -> "Pago pendiente"
-            "CASH" -> "Efectivo"
-            "CARD" -> "Tarjeta"
-            "YAPE" -> "Yape"
+            null -> tr(R.string.paymentPending)
+            "CASH" -> tr(R.string.cash)
+            "CARD" -> tr(R.string.card)
+            "YAPE" -> tr(R.string.yape)
             else -> raw.lowercase(Locale.US).replaceFirstChar { it.titlecase(Locale.US) }
         }
 
     private fun statusLabel(raw: String): String =
         when (raw.uppercase(Locale.US)) {
-            "PAID" -> "Pagada"
-            "PENDING_PAYMENT" -> "Pendiente de pago"
-            "CLOSED" -> "Completada"
+            "PAID" -> tr(R.string.paid)
+            "PENDING_PAYMENT" -> tr(R.string.awaitingPayment)
+            "CLOSED" -> tr(R.string.completed2)
             else -> raw.lowercase(Locale.US).replaceFirstChar { it.titlecase(Locale.US) }
         }
 
     private companion object {
         val dateFormat: DateTimeFormatter =
-            DateTimeFormatter.ofPattern("d MMM yyyy", Locale("es", "PE")).withZone(STORE_ZONE)
+            DateTimeFormatter.ofPattern("d MMM yyyy", AppText.locale).withZone(STORE_ZONE)
     }
 }

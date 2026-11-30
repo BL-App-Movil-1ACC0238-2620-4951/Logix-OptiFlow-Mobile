@@ -4,6 +4,8 @@ import com.logix.optiflow.domain.repository.searchbooking.OpticalStoreRepository
 import com.logix.optiflow.domain.repository.searchbooking.PatientRepository
 import java.util.UUID
 import javax.inject.Inject
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 class SaveFavoriteStoreUseCase @Inject constructor(
     private val opticalStoreRepository: OpticalStoreRepository,
@@ -11,7 +13,7 @@ class SaveFavoriteStoreUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(opticalStoreId: UUID): Result<Unit> {
         val session = patientRepository.getSession()
-            ?: return Result.failure(IllegalStateException("Inicia sesión para guardar la óptica."))
+            ?: return Result.failure(IllegalStateException(tr(R.string.logInToSaveTheStore)))
         return opticalStoreRepository.saveFavoriteStore(opticalStoreId, session.patientId)
     }
 }

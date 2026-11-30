@@ -106,6 +106,7 @@ import com.logix.optiflow.presentation.theme.StaffChip
 import com.logix.optiflow.presentation.theme.StaffGreen
 import com.logix.optiflow.presentation.theme.StaffInk
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 private val ScanBg = Color(0xFF1F3A6D)
 private val ScanPanel = Color(0xFF1E4383)
@@ -147,8 +148,8 @@ fun ScannerScreen(nav: NavController) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             LIcon(R.drawable.lucide_ic_chevron_left, White, 24.dp, Modifier.tap { nav.popBackStack() })
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Txt("Escanear producto", 14, color = White, family = Inter)
-                Txt("Apunta al código de la montura", 9, color = White.copy(alpha = 0.8f), family = Inter)
+                Txt(tr(R.string.scanProduct), 14, color = White, family = Inter)
+                Txt(tr(R.string.pointAtTheFrameSCode), 9, color = White.copy(alpha = 0.8f), family = Inter)
             }
             LIcon(R.drawable.lucide_ic_circle_question_mark, White, 22.dp)
         }
@@ -165,7 +166,7 @@ fun ScannerScreen(nav: NavController) {
                 BarcodeScanner(onCode = onScanned, modifier = Modifier.fillMaxSize())
             } else {
                 Txt(
-                    "Toca aquí para permitir la cámara (o actívala en Ajustes).\nTambién puedes escribir el SKU abajo.",
+                    tr(R.string.tapHereToAllowCameraAccessOrEnable2),
                     12,
                     color = White,
                     family = Inter,
@@ -199,7 +200,7 @@ fun ScannerScreen(nav: NavController) {
             StaffInput(
                 code,
                 { code = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '-' }.take(100) },
-                "SKU, ej. RB-5154-BLK",
+                tr(R.string.skuEGRb5154Blk),
                 icon = R.drawable.lucide_ic_pencil,
             )
             VSpace(12.dp)
@@ -209,7 +210,7 @@ fun ScannerScreen(nav: NavController) {
                 },
                 contentAlignment = Alignment.Center,
             ) {
-                Txt("Ver producto", 15, weight = FontWeight.SemiBold, color = White, family = Inter)
+                Txt(tr(R.string.viewProduct), 15, weight = FontWeight.SemiBold, color = White, family = Inter)
             }
         }
     }
@@ -231,11 +232,11 @@ fun ProductDetailScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Detalle del producto", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.productDetails), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         if (frame == null) {
-            Txt(if (state.isLoading) "Cargando…" else state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
+            Txt(if (state.isLoading) tr(R.string.loading) else state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
             return@StaffScreen
         }
         Column(Modifier.fillMaxWidth().staffCard(radius = 20.dp, border = White).padding(12.dp)) {
@@ -248,7 +249,7 @@ fun ProductDetailScreen(nav: NavController) {
         }
         VSpace(16.dp)
         val quantity = frame.quantity ?: 0
-        StaffPill(if (quantity == 0) "Sin stock en tu óptica" else "$quantity unidades disponibles")
+        StaffPill(if (quantity == 0) tr(R.string.outOfStockAtYourOpticalStore) else tr(R.string.unitsAvailable, quantity))
         VSpace(12.dp)
         Txt(frame.name, 22, color = StaffInk, family = Inter)
         VSpace(6.dp)
@@ -258,26 +259,26 @@ fun ProductDetailScreen(nav: NavController) {
         VSpace(18.dp)
         Column(Modifier.fillMaxWidth().staffCard(radius = 14.dp, background = Color(0xFFF7F9FF), border = Lavender)) {
             Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                InfoCell("Material", frame.material ?: "—", Modifier.weight(1f))
+                InfoCell(tr(R.string.material), frame.material ?: "—", Modifier.weight(1f))
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Lavender))
-                InfoCell("Forma", frame.shape ?: "—", Modifier.weight(1f))
+                InfoCell(tr(R.string.shape), frame.shape ?: "—", Modifier.weight(1f))
             }
             Divider(Lavender)
             Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                InfoCell("Color", frame.color ?: "—", Modifier.weight(1f))
+                InfoCell(tr(R.string.color), frame.color ?: "—", Modifier.weight(1f))
                 Box(Modifier.width(1.dp).fillMaxHeight().background(Lavender))
-                InfoCell("Stock mínimo", frame.minimumStock?.toString() ?: "—", Modifier.weight(1f))
+                InfoCell(tr(R.string.minimumStock), frame.minimumStock?.toString() ?: "—", Modifier.weight(1f))
             }
         }
         if (state.editingPrice) {
             VSpace(18.dp)
-            StaffLabel("Nuevo precio (S/)")
+            StaffLabel(tr(R.string.newPriceS))
             VSpace(8.dp)
             StaffInput(state.priceInput, vm::setPrice, "0.00", keyboardType = KeyboardType.Decimal)
             VSpace(12.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StaffButton("Cancelar", { vm.editPrice(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
-                StaffButton(if (state.isSaving) "Guardando…" else "Guardar precio", { vm.savePrice() }, modifier = Modifier.weight(1f))
+                StaffButton(tr(R.string.cancel), { vm.editPrice(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
+                StaffButton(if (state.isSaving) tr(R.string.saving2) else tr(R.string.savePrice), { vm.savePrice() }, modifier = Modifier.weight(1f))
             }
         }
         state.message?.let {
@@ -295,7 +296,7 @@ fun ProductDetailScreen(nav: NavController) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (canStock) {
                     StaffButton(
-                        "Ver stock",
+                        tr(R.string.viewStock),
                         { nav.navigate(Routes.stock(frame.sku)) },
                         background = White,
                         contentColor = StaffInk,
@@ -304,12 +305,12 @@ fun ProductDetailScreen(nav: NavController) {
                     )
                 }
                 if (canPrice) {
-                    StaffButton("Cambiar precio", { vm.editPrice(true) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
+                    StaffButton(tr(R.string.changePrice), { vm.editPrice(true) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
                 }
             }
             VSpace(12.dp)
         }
-        if (role.can(StaffFeature.QUOTES)) StaffButton("Crear cotización", { nav.navigate(Routes.S_QUOTE) })
+        if (role.can(StaffFeature.QUOTES)) StaffButton(tr(R.string.createQuotation), { nav.navigate(Routes.S_QUOTE) })
         VSpace(24.dp)
     }
 }
@@ -338,18 +339,18 @@ fun StockManagementScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Detalle y gestión de stock", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.detailsAndStockManagement), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         if (frame == null) {
-            Txt(if (state.isLoading) "Cargando…" else state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
+            Txt(if (state.isLoading) tr(R.string.loading) else state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
             return@StaffScreen
         }
         val stock = frame.quantity ?: 0
         val minimum = frame.minimumStock
         val low = minimum != null && stock <= minimum
         StaffHero(radius = 20.dp, padding = PaddingValues(16.dp, 18.dp)) {
-            Txt("STOCK EN ${staff.storeName.uppercase()}", 8, color = Slate300, family = Inter, maxLines = 1)
+            Txt(tr(R.string.stockAt, staff.storeName.uppercase()), 8, color = Slate300, family = Inter, maxLines = 1)
             VSpace(14.dp)
             Txt(frame.name, 20, color = White, family = Inter)
             Txt(listOfNotNull(frame.color, frame.material, frame.shape).joinToString(" · "), 9, color = Slate300, family = Inter)
@@ -367,7 +368,7 @@ fun StockManagementScreen(nav: NavController) {
                     Txt(frame.sku, 16, color = White, family = Inter)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Txt("PRECIO", 7, color = Slate300, family = Inter)
+                    Txt(tr(R.string.price), 7, color = Slate300, family = Inter)
                     Txt(soles(frame.price), 12, color = White, family = Inter)
                 }
             }
@@ -378,34 +379,34 @@ fun StockManagementScreen(nav: NavController) {
                 R.drawable.lucide_ic_box,
                 if (low) ErrorBg else Color(0xFFEEF2FF),
                 if (low) ErrorRed else StaffAccent,
-                if (low) "Bajo" else "OK",
+                if (low) tr(R.string.low) else "OK",
                 "$stock",
                 if (low) ErrorRed else StaffInk,
-                "Stock actual",
-                "Unidades en tu óptica",
+                tr(R.string.currentStock),
+                tr(R.string.unitsAtYourOpticalStore),
                 Modifier.weight(1f),
             )
             StockStat(
                 R.drawable.lucide_ic_file_text,
                 Color(0xFFEEF2FF),
                 StaffAccent,
-                "Mínimo",
+                tr(R.string.minimum),
                 minimum?.toString() ?: "—",
                 StaffInk,
-                "Stock mínimo",
+                tr(R.string.minimumStock),
                 when {
-                    minimum == null -> "Se fija en la primera reposición"
-                    low -> "Faltan ${minimum - stock + 1} uds para salir de la alerta"
-                    else -> "${stock - minimum} uds sobre el mínimo"
+                    minimum == null -> tr(R.string.setDuringTheFirstReplenishment)
+                    low -> tr(R.string.moreUnitsNeededToClearTheAlert, minimum - stock + 1)
+                    else -> tr(R.string.unitsAboveTheMinimum, stock - minimum)
                 },
                 Modifier.weight(1f),
             )
         }
         VSpace(24.dp)
-        StaffSectionTitle("Movimientos · últimos $MOVEMENT_DAYS días")
+        StaffSectionTitle(tr(R.string.movementsLast1Days, MOVEMENT_DAYS))
         VSpace(12.dp)
         if (state.movements.isEmpty()) {
-            Txt("Sin movimientos en este periodo.", 12, color = Slate400, family = Inter)
+            Txt(tr(R.string.noMovementsInThisPeriod), 12, color = Slate400, family = Inter)
         }
         state.movements.forEach { movement ->
             MovementRow(
@@ -418,7 +419,7 @@ fun StockManagementScreen(nav: NavController) {
             VSpace(10.dp)
         }
         VSpace(16.dp)
-        StaffButton("Registrar reposición", { nav.navigate(Routes.movement(frame.sku)) }, R.drawable.lucide_ic_plus)
+        StaffButton(tr(R.string.recordReplenishment), { nav.navigate(Routes.movement(frame.sku)) }, R.drawable.lucide_ic_plus)
         VSpace(24.dp)
     }
 }
@@ -470,7 +471,7 @@ fun NewMovementScreen(nav: NavController) {
     LaunchedEffect(staff.storeId) { vm.load(staff.storeId) }
     LaunchedEffect(state.done) {
         if (state.done) {
-            Toast.makeText(context, "Reposición registrada", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr(R.string.replenishmentRecorded), Toast.LENGTH_SHORT).show()
             nav.popBackStack()
         }
     }
@@ -481,16 +482,16 @@ fun NewMovementScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Reposición de stock", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.stockReplenishment), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(24.dp)
         if (state.isLoading) {
-            Txt("Cargando…", 12, color = Slate400, family = Inter)
+            Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
             return@StaffScreen
         }
-        Txt("Montura", 13, color = StaffInk, family = Inter)
+        Txt(tr(R.string.frame4), 13, color = StaffInk, family = Inter)
         VSpace(10.dp)
-        StaffSelect(selected?.let { "${it.frame.name} · ${it.frame.sku}" } ?: "Elige una montura", null, onClick = {
+        StaffSelect(selected?.let { "${it.frame.name} · ${it.frame.sku}" } ?: tr(R.string.chooseAFrame), null, onClick = {
             val rows = state.rows
             if (rows.isNotEmpty()) {
                 val index = rows.indexOfFirst { it.frame.sku == state.sku }
@@ -498,9 +499,9 @@ fun NewMovementScreen(nav: NavController) {
             }
         })
         VSpace(22.dp)
-        Txt("Proveedor", 13, color = StaffInk, family = Inter)
+        Txt(tr(R.string.supplier), 13, color = StaffInk, family = Inter)
         VSpace(10.dp)
-        StaffSelect(state.supplier?.name ?: "Sin proveedores", null, onClick = {
+        StaffSelect(state.supplier?.name ?: tr(R.string.noSuppliers), null, onClick = {
             val suppliers = state.suppliers
             if (suppliers.isNotEmpty()) {
                 val index = suppliers.indexOfFirst { it.id == state.supplierId }
@@ -508,7 +509,7 @@ fun NewMovementScreen(nav: NavController) {
             }
         })
         VSpace(22.dp)
-        Txt("Unidades que ingresan", 13, color = StaffInk, family = Inter)
+        Txt(tr(R.string.unitsBeingAdded), 13, color = StaffInk, family = Inter)
         VSpace(10.dp)
         Row(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp)).background(StaffSoft).border(1.dp, Lavender, RoundedCornerShape(14.dp))) {
             Box(Modifier.width(48.dp).fillMaxHeight().tap { vm.changeQuantity(-1) }, contentAlignment = Alignment.Center) {
@@ -522,12 +523,12 @@ fun NewMovementScreen(nav: NavController) {
             }
         }
         VSpace(22.dp)
-        StaffLabel("Stock mínimo", "Opcional")
+        StaffLabel(tr(R.string.minimumStock), tr(R.string.optional))
         VSpace(8.dp)
         StaffInput(
             state.minimumInput,
             vm::setMinimum,
-            selected?.stock?.let { "Actual: ${it.minimumStock}" } ?: "5 por defecto",
+            selected?.stock?.let { tr(R.string.current, it.minimumStock) } ?: tr(R.string.value5ByDefault),
             keyboardType = KeyboardType.Number,
         )
         VSpace(18.dp)
@@ -535,8 +536,8 @@ fun NewMovementScreen(nav: NavController) {
             StaffIconTile(R.drawable.lucide_ic_layout_grid, size = 36.dp, background = Lavender, tint = Electric, radius = 10.dp)
             HSpace(12.dp)
             Column {
-                Txt("Stock resultante: ${current + state.quantity} unidades", 11, color = StaffInk, family = Inter)
-                Txt("Stock actual: $current unidades", 9, color = StaffIndigoText, family = Inter)
+                Txt(tr(R.string.resultingStockUnits, current + state.quantity), 11, color = StaffInk, family = Inter)
+                Txt(tr(R.string.currentStockUnits, current), 9, color = StaffIndigoText, family = Inter)
             }
         }
         state.errorMessage?.let {
@@ -544,7 +545,7 @@ fun NewMovementScreen(nav: NavController) {
             Txt(it, 12, color = ErrorRed, family = Inter)
         }
         VSpace(32.dp)
-        StaffButton(if (state.isSaving) "Registrando…" else "Registrar reposición", { vm.submit() })
+        StaffButton(if (state.isSaving) tr(R.string.registering) else tr(R.string.recordReplenishment), { vm.submit() })
         VSpace(24.dp)
     }
 }
@@ -558,7 +559,7 @@ fun NewFrameScreen(nav: NavController) {
     LaunchedEffect(staff.storeId, staff.role) { vm.load(staff.storeId, staff.role.can(StaffFeature.INVENTORY)) }
     LaunchedEffect(state.createdSku) {
         val sku = state.createdSku ?: return@LaunchedEffect
-        Toast.makeText(context, state.errorMessage ?: "Montura registrada", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, state.errorMessage ?: tr(R.string.frameRegistered), Toast.LENGTH_LONG).show()
         nav.navigate(Routes.product(sku)) { popUpTo(Routes.S_NEW_FRAME) { inclusive = true } }
     }
 
@@ -566,24 +567,24 @@ fun NewFrameScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Nueva montura", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.newFrame), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(20.dp)
-        FrameField("SKU", state.sku, vm::setSku, "Ej. RB-2140-BLK")
-        FrameField("Nombre", state.name, vm::setName, "Ej. Ray-Ban Wayfarer")
-        FrameField("Material", state.material, vm::setMaterial, "Ej. Acetato", optional = true)
-        FrameField("Forma", state.shape, vm::setShape, "Ej. Cuadrada", optional = true)
-        FrameField("Color", state.color, vm::setColor, "Ej. Negro", optional = true)
-        FrameField("Precio (S/)", state.price, vm::setPrice, "0.00", keyboardType = KeyboardType.Decimal)
+        FrameField("SKU", state.sku, vm::setSku, tr(R.string.eGRb2140Blk))
+        FrameField(tr(R.string.name), state.name, vm::setName, tr(R.string.eGRayBanWayfarer))
+        FrameField(tr(R.string.material), state.material, vm::setMaterial, tr(R.string.eGAcetate), optional = true)
+        FrameField(tr(R.string.shape), state.shape, vm::setShape, tr(R.string.eGSquare), optional = true)
+        FrameField(tr(R.string.color), state.color, vm::setColor, tr(R.string.eGBlack), optional = true)
+        FrameField(tr(R.string.priceS), state.price, vm::setPrice, "0.00", keyboardType = KeyboardType.Decimal)
         if (state.withStock) {
             VSpace(8.dp)
-            Txt("Stock inicial en tu óptica", 16, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+            Txt(tr(R.string.initialStockAtYourOpticalStore), 16, weight = FontWeight.Bold, color = StaffInk, family = Inter)
             VSpace(14.dp)
-            FrameField("Unidades", state.quantity, vm::setQuantity, "0 para ingresarlas después", optional = true, keyboardType = KeyboardType.Number)
-            FrameField("Stock mínimo", state.minimum, vm::setMinimum, "5 por defecto", optional = true, keyboardType = KeyboardType.Number)
-            Txt("Proveedor", 13, color = StaffInk, family = Inter)
+            FrameField(tr(R.string.units), state.quantity, vm::setQuantity, tr(R.string.value0ToEnterThemLater), optional = true, keyboardType = KeyboardType.Number)
+            FrameField(tr(R.string.minimumStock), state.minimum, vm::setMinimum, tr(R.string.value5ByDefault), optional = true, keyboardType = KeyboardType.Number)
+            Txt(tr(R.string.supplier), 13, color = StaffInk, family = Inter)
             VSpace(8.dp)
-            StaffSelect(state.supplier?.name ?: "Sin proveedores", null, onClick = vm::nextSupplier)
+            StaffSelect(state.supplier?.name ?: tr(R.string.noSuppliers), null, onClick = vm::nextSupplier)
             VSpace(16.dp)
         }
         if (state.createdSku == null) {
@@ -593,7 +594,7 @@ fun NewFrameScreen(nav: NavController) {
             }
         }
         VSpace(12.dp)
-        StaffButton(if (state.isSaving) "Registrando…" else "Registrar montura", { vm.submit() })
+        StaffButton(if (state.isSaving) tr(R.string.registering) else tr(R.string.registerFrame), { vm.submit() })
         VSpace(24.dp)
     }
 }
@@ -607,7 +608,7 @@ private fun FrameField(
     optional: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
-    StaffLabel(label, if (optional) "Opcional" else null)
+    StaffLabel(label, if (optional) tr(R.string.optional) else null)
     VSpace(8.dp)
     StaffInput(value, onChange, placeholder, keyboardType = keyboardType)
     VSpace(16.dp)
@@ -630,23 +631,23 @@ fun AlertsScreen(nav: NavController) {
     val all =
         state.alerts.map { item ->
             AlertUi(
-                "Inventario",
-                if (item.quantity == 0) "Sin stock" else "Stock bajo",
-                "${item.name} tiene ${item.quantity} ${if (item.quantity == 1) "unidad" else "unidades"} (mínimo ${item.minimumStock}).",
-                "Reponer",
+                tr(R.string.inventory),
+                if (item.quantity == 0) tr(R.string.outOfStock) else tr(R.string.lowStock),
+                tr(R.string.hasMinimum, item.name, item.quantity, if (item.quantity == 1) tr(R.string.singleUnit) else tr(R.string.unitsPlural), item.minimumStock),
+                tr(R.string.replenish),
                 R.drawable.lucide_ic_bell,
                 Routes.stock(item.sku),
             )
         } +
             open.filter { it.needsAttention && it.id != null }.map { order ->
-                AlertUi("Producción", "Orden con retraso", "${order.code} de ${order.patient}: ${order.due}.", "Ver orden", R.drawable.lucide_ic_clock, Routes.workOrder(order.id!!))
+                AlertUi(tr(R.string.production), tr(R.string.delayedOrder), tr(R.string.orderPatientDue, order.code, order.patient, order.due), tr(R.string.viewWorkOrder), R.drawable.lucide_ic_clock, Routes.workOrder(order.id!!))
             } +
             listOfNotNull(
                 AlertUi(
-                    "Producción",
-                    "Pedidos listos",
-                    if (ready == 1) "1 pedido espera ser entregado." else "$ready pedidos esperan ser entregados.",
-                    "Ver pedidos",
+                    tr(R.string.production),
+                    tr(R.string.readyOrders),
+                    if (ready == 1) tr(R.string.value1OrderIsWaitingForPickup) else tr(R.string.ordersAreWaitingForPickup, ready),
+                    tr(R.string.viewOrders),
                     R.drawable.lucide_ic_box,
                     Routes.production(ProductionStage.READY_FOR_DELIVERY.name),
                 ).takeIf { ready > 0 },
@@ -654,8 +655,8 @@ fun AlertsScreen(nav: NavController) {
     val alerts =
         all.filter {
             when (filter) {
-                1 -> it.kind == "Inventario"
-                2 -> it.kind == "Producción"
+                1 -> it.kind == tr(R.string.inventory)
+                2 -> it.kind == tr(R.string.production)
                 else -> true
             }
         }
@@ -663,21 +664,21 @@ fun AlertsScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Alertas", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.alerts), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(20.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Todas", "Inventario", "Producción").forEachIndexed { index, label ->
+            listOf(tr(R.string.all), tr(R.string.inventory), tr(R.string.production)).forEachIndexed { index, label ->
                 StaffChip(label, filter == index) { filter = index }
             }
         }
         VSpace(20.dp)
-        StaffSectionTitle("Pendientes · ${alerts.size}")
+        StaffSectionTitle(tr(R.string.pending2, alerts.size))
         VSpace(12.dp)
         when {
-            state.isLoading -> Txt("Cargando…", 12, color = Slate400, family = Inter)
+            state.isLoading -> Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
             state.errorMessage != null -> Txt(state.errorMessage.orEmpty(), 12, color = Slate400, family = Inter)
-            alerts.isEmpty() -> Txt("Sin alertas por ahora.", 12, color = Slate400, family = Inter)
+            alerts.isEmpty() -> Txt(tr(R.string.noAlertsYet2), 12, color = Slate400, family = Inter)
         }
         alerts.forEach { alert ->
             Row(

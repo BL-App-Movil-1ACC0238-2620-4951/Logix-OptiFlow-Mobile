@@ -54,6 +54,8 @@ import com.logix.optiflow.presentation.theme.Slate300
 import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.Slate700
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 @Composable
 fun EditProfileScreen(nav: NavController, vm: EditProfileViewModel = hiltViewModel()) {
@@ -62,7 +64,7 @@ fun EditProfileScreen(nav: NavController, vm: EditProfileViewModel = hiltViewMod
     val context = LocalContext.current
     LaunchedEffect(state.saved) {
         if (state.saved) {
-            Toast.makeText(context, "Perfil actualizado.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr(R.string.profileUpdated), Toast.LENGTH_SHORT).show()
             // Inicio y Mi Perfil leen el nombre de la sesión, que ya se actualizó.
             patientVm.refresh()
             nav.popBackStack()
@@ -72,7 +74,7 @@ fun EditProfileScreen(nav: NavController, vm: EditProfileViewModel = hiltViewMod
     PatientScreen(
         nav = nav,
         tab = PatientTab.PROFILE,
-        topBar = { PatientLightTopBar("Editar perfil", onBack = { nav.popBackStack() }) },
+        topBar = { PatientLightTopBar(tr(R.string.editProfile), onBack = { nav.popBackStack() }) },
     ) {
         Column(
             Modifier
@@ -82,33 +84,33 @@ fun EditProfileScreen(nav: NavController, vm: EditProfileViewModel = hiltViewMod
         ) {
             VSpace(8.dp)
             if (state.isLoading) {
-                Txt("Cargando tus datos...", 14, color = Slate500)
+                Txt(tr(R.string.loadingYourDetails), 14, color = Slate500)
                 return@Column
             }
             Column(
                 Modifier.fillMaxWidth().card(radius = 16.dp, border = Lavender, elevation = 2.dp).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                ProfileField("Nombre completo", state.name, vm::onNameChange, "Tu nombre y apellido")
-                ProfileField("Teléfono", state.phone, vm::onPhoneChange, "999 888 777", KeyboardType.Phone)
+                ProfileField(tr(R.string.fullName), state.name, vm::onNameChange, tr(R.string.yourFirstAndLastName))
+                ProfileField(tr(R.string.phone2), state.phone, vm::onPhoneChange, "999 888 777", KeyboardType.Phone)
                 ProfileField(
-                    "Fecha de nacimiento (opcional)",
+                    tr(R.string.dateOfBirthOptional),
                     state.birthDate,
                     vm::onBirthDateChange,
                     "24/05/1990",
                     KeyboardType.Number,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FieldLabel("Correo")
+                    FieldLabel(tr(R.string.email))
                     Txt(state.email, 13, color = Slate500)
-                    Txt("El correo es tu usuario para ingresar y no se puede cambiar.", 11, color = Slate500)
+                    Txt(tr(R.string.yourEmailIsYourSignInUsernameAnd), 11, color = Slate500)
                 }
             }
             VSpace(14.dp)
             ErrorBanner(state.errorMessage)
             VSpace(10.dp)
             SolidButton(
-                if (state.isSaving) "Guardando..." else "Guardar cambios",
+                if (state.isSaving) tr(R.string.saving) else tr(R.string.saveChanges),
                 onClick = vm::save,
                 height = 48.dp,
                 radius = 12.dp,
@@ -164,9 +166,9 @@ private fun ProfileField(
 
 /** Pantallas de texto de Configuración. */
 enum class InfoTopic(val title: String) {
-    PRIVACY("Privacidad y seguridad"),
-    HELP("Ayuda y documentación"),
-    TERMS("Términos y privacidad"),
+    PRIVACY(tr(R.string.privacyAndSecurity)),
+    HELP(tr(R.string.helpAndDocumentation)),
+    TERMS(tr(R.string.termsAndPrivacy)),
     ;
 
     companion object {
@@ -199,7 +201,7 @@ fun InfoScreen(nav: NavController, topic: InfoTopic, staff: Boolean) {
             }
             VSpace(12.dp)
             Txt(
-                "OptiFlow · Versión 1.0.0",
+                tr(R.string.optiflowVersion100),
                 12,
                 color = Slate300,
                 align = TextAlign.Center,
@@ -226,125 +228,165 @@ private fun sectionsFor(topic: InfoTopic, staff: Boolean): List<InfoSection> =
 private val PRIVACY =
     listOf(
         InfoSection(
-            "Tu cuenta",
+            tr(R.string.yourAccount),
             listOf(
-                "Tu contraseña se guarda cifrada. Nadie del equipo de OptiFlow ni de la óptica puede verla.",
-                "Tu sesión vence a las 24 horas. Después tendrás que volver a ingresar.",
-                "Si usas un celular compartido, cierra sesión desde Mi Perfil.",
+                tr(R.string.yourPasswordIsStoredEncryptedNeitherTheOptiflow),
+                tr(R.string.yourSessionExpiresAfter24HoursYouWill),
+                tr(R.string.ifYouShareYourPhoneSignOutFrom),
             ),
         ),
         InfoSection(
-            "Tus datos de salud",
+            tr(R.string.yourHealthData),
             listOf(
-                "Tu historial clínico y tus recetas solo los ven tú y el personal autorizado de la óptica.",
-                "Ningún otro paciente puede consultar tu información.",
+                tr(R.string.onlyYouAndAuthorizedOpticalStoreStaffCan),
+                tr(R.string.noOtherPatientCanViewYourInformation),
             ),
         ),
         InfoSection(
-            "Permisos del celular",
+            tr(R.string.phonePermissions),
             listOf(
-                "Ubicación: para mostrarte las ópticas cercanas en el mapa. Puedes negarla y buscar las ópticas igual.",
-                "Cámara: para el probador virtual de monturas. La imagen se procesa en tu celular y no se envía a ningún servidor.",
-                "Notificaciones: para avisarte de tus citas y del avance de tu pedido.",
+                tr(R.string.locationToShowNearbyOpticalStoresOnThe),
+                tr(R.string.cameraForTheVirtualFrameTryOnImages),
+                tr(R.string.notificationsToTellYouAboutYourAppointmentsAnd),
             ),
         ),
         InfoSection(
-            "Pagos",
-            listOf("Los pagos con tarjeta o Yape se hacen en la página de Mercado Pago. OptiFlow no ve ni guarda los datos de tu tarjeta."),
+            tr(R.string.payments),
+            listOf(tr(R.string.cardAndYapePaymentsTakePlaceOnMercado)),
         ),
         InfoSection(
-            "Sin conexión",
-            listOf("Lo último que consultaste queda guardado en este celular para que lo veas sin internet. Se borra al cerrar sesión."),
+            tr(R.string.offline),
+            listOf(tr(R.string.whatYouViewedLastIsSavedOn)),
         ),
     )
 
 private val PATIENT_HELP =
     listOf(
         InfoSection(
-            "¿Cómo reservo una cita?",
-            listOf("En Citas, toca Reservar cita. Elige la óptica, el día y el horario, y confirma. También puedes empezar desde una óptica en Buscar."),
+            tr(R.string.howDoIBookAnAppointment),
+            listOf(tr(R.string.inAppointmentsTapBookAppointmentChooseTheOptical)),
         ),
         InfoSection(
-            "¿Cómo cancelo o cambio una cita?",
-            listOf("En Citas, abre la cita y toca Cancelar cita o Reprogramar cita."),
+            tr(R.string.howDoICancelOrRescheduleAnAppointment),
+            listOf(tr(R.string.inAppointmentsOpenTheAppointmentAndTapCancel)),
         ),
         InfoSection(
-            "¿Dónde veo mi receta?",
-            listOf("En Mi Perfil → Mis recetas. El optómetra la registra después de tu evaluación en la óptica."),
+            tr(R.string.whereCanIFindMyPrescription),
+            listOf(tr(R.string.inMyProfileMyPrescriptionsTheOptometristRecords)),
         ),
         InfoSection(
-            "¿Cómo sé cuándo están listos mis lentes?",
-            listOf("En Pedidos ves en qué etapa está tu pedido: taller, control de calidad y listo para recoger. Además te llega una notificación."),
+            tr(R.string.howDoIKnowWhenMyGlassesAre),
+            listOf(tr(R.string.inOrdersTrackYourOrderThroughTheWorkshop)),
         ),
         InfoSection(
-            "¿Cómo pago?",
-            listOf("En Mi Perfil → Mis compras, toca Pagar con tarjeta o Yape. También puedes pagar en efectivo en la óptica."),
+            tr(R.string.howDoIPay),
+            listOf(tr(R.string.inMyProfileMyPurchasesTapPayBy)),
         ),
         InfoSection(
-            "¿Qué son los puntos OptiFlow?",
-            listOf("Recibes 100 puntos en tu cumpleaños. Tu saldo aparece en Mi Perfil."),
+            tr(R.string.whatAreOptiflowPoints),
+            listOf(tr(R.string.youReceive100PointsOnYourBirthdayYour)),
         ),
         InfoSection(
-            "¿Cómo cambio mis datos?",
-            listOf("En Mi Perfil, toca Editar perfil para cambiar tu nombre, teléfono o fecha de nacimiento."),
+            tr(R.string.howDoIChangeMyDetails),
+            listOf(tr(R.string.inMyProfileTapEditProfileToChange)),
         ),
-        InfoSection("¿Necesitas más ayuda?", listOf("Acércate a tu óptica y el personal te ayudará.")),
+        InfoSection(tr(R.string.needMoreHelp), listOf(tr(R.string.visitYourOpticalStoreAndTheStaffWill))),
     )
 
 private val STAFF_HELP =
     listOf(
         InfoSection(
-            "Agenda",
+            tr(R.string.agenda),
             listOf(
-                "En Citas ves las citas de tu óptica por día. Toca un día de la semana para cambiar de fecha.",
-                "Con Nueva cita eliges al paciente y un turno libre. La agenda pasa al día de la cita agendada.",
+                tr(R.string.inAppointmentsYouSeeYourStoreS),
+                tr(R.string.useNewAppointmentToSelectAPatientAnd),
             ),
         ),
         InfoSection(
-            "Pacientes",
-            listOf("En Pacientes buscas a un paciente y abres su ficha. Con Nuevo paciente lo registras en la óptica."),
+            tr(R.string.patients),
+            listOf(tr(R.string.inPatientsSearchForAPatientAndOpen)),
         ),
         InfoSection(
-            "Cotizaciones y ventas",
-            listOf("En Más → Cotizaciones preparas la cotización del paciente. En Ventas y pagos registras la venta y su pago."),
+            tr(R.string.quotationsAndSales),
+            listOf(tr(R.string.inMoreQuotationsPrepareThePatientSQuotation)),
         ),
         InfoSection(
-            "Inventario",
-            listOf("En Inventario ves el catálogo y el stock de tu óptica. Con Escanear buscas una montura por su código."),
+            tr(R.string.inventory),
+            listOf(tr(R.string.inInventoryViewYourOpticalStoreSCatalog)),
         ),
         InfoSection(
-            "Horarios de atención",
-            listOf("El administrador abre los turnos en Más → Horarios de atención. Sin turnos abiertos no se pueden reservar citas."),
+            tr(R.string.openingHours),
+            listOf(tr(R.string.theAdministratorOpensTimeSlotsInMoreOpening)),
         ),
         InfoSection(
-            "Tu acceso",
-            listOf("Lo que ves en el menú depende de tu rol. Si te falta una opción, pídesela al administrador de tu óptica."),
+            tr(R.string.yourAccess),
+            listOf(tr(R.string.theMenuDependsOnYourRoleIfAn)),
         ),
     )
 
 private val TERMS =
     listOf(
         InfoSection(
-            "Uso de la app",
+            tr(R.string.termsAcceptanceTitle),
             listOf(
-                "OptiFlow conecta a pacientes con ópticas para reservar citas, ver recetas, seguir pedidos y pagar.",
-                "La atención visual y las recetas son responsabilidad del optómetra de cada óptica.",
-                "El probador virtual es una referencia: la montura puede verse un poco distinta en persona.",
+                tr(R.string.termsAcceptance1),
+                tr(R.string.termsAcceptance2),
             ),
         ),
         InfoSection(
-            "Tu información",
+            tr(R.string.termsServiceTitle),
             listOf(
-                "Usamos tu nombre, correo, teléfono, citas, recetas y compras solo para darte el servicio.",
-                "No vendemos ni compartimos tus datos con terceros. La excepción es Mercado Pago, solo para procesar tus pagos.",
-                "Puedes cambiar tu nombre y teléfono en Mi Perfil → Editar perfil. Para eliminar tus datos, pídelo en tu óptica.",
+                tr(R.string.termsService1),
+                tr(R.string.termsService2),
+                tr(R.string.termsService3),
             ),
         ),
         InfoSection(
-            "Tu cuenta",
+            tr(R.string.termsAccountTitle),
             listOf(
-                "Eres responsable de no compartir tu contraseña.",
-                "Si no vas a asistir a una cita, cancélala para que el horario quede libre para otro paciente.",
+                tr(R.string.termsAccount1),
+                tr(R.string.termsAccount2),
+                tr(R.string.termsAccount3),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.termsOrdersTitle),
+            listOf(
+                tr(R.string.termsOrders1),
+                tr(R.string.termsOrders2),
+                tr(R.string.termsOrders3),
+                tr(R.string.termsOrders4),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.privacyDataTitle),
+            listOf(
+                tr(R.string.privacyData1),
+                tr(R.string.privacyData2),
+                tr(R.string.privacyData3),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.privacyUseTitle),
+            listOf(
+                tr(R.string.privacyUse1),
+                tr(R.string.privacyUse2),
+                tr(R.string.privacyUse3),
+                tr(R.string.privacyUse4),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.privacyRightsTitle),
+            listOf(
+                tr(R.string.privacyRights1),
+                tr(R.string.privacyRights2),
+                tr(R.string.privacyRights3),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.termsChangesTitle),
+            listOf(
+                tr(R.string.termsChanges1),
             ),
         ),
     )

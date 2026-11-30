@@ -66,6 +66,8 @@ import com.logix.optiflow.presentation.staff.screens.StaffPatientsScreen
 import com.logix.optiflow.presentation.staff.screens.StockManagementScreen
 import com.logix.optiflow.presentation.staff.screens.WorkOrderScreen
 import com.logix.optiflow.presentation.theme.LoginGradientTop
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 private const val SETTINGS_PATTERN = "p/settings?staff={staff}"
 private const val BOOK_ARG = "storeId"
@@ -81,7 +83,7 @@ fun OptiFlowNavHost(
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         sessionViewModel.sessionExpired.collect {
-            Toast.makeText(context, "Tu sesión expiró. Inicia sesión de nuevo.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, tr(R.string.yourSessionExpiredLogInAgain), Toast.LENGTH_LONG).show()
             navController.switchRoot(Routes.AUTH)
         }
     }
@@ -106,6 +108,8 @@ fun OptiFlowNavHost(
                 onAuthenticated = { role ->
                     navController.switchRoot(if (role == UserRole.CLINICAL) Routes.S_HOME else Routes.P_HOME)
                 },
+                // staff = true muestra la pantalla sin la barra inferior del paciente, porque aún no hay sesión.
+                onOpenTerms = { navController.navigate(Routes.info(InfoTopic.TERMS.name, staff = true)) },
             )
         }
 

@@ -5,6 +5,8 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.io.IOException
 import retrofit2.HttpException
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 /**
  * El backend responde los errores en inglés; aquí se pasan al español. Los mensajes que el paciente
@@ -12,53 +14,53 @@ import retrofit2.HttpException
  */
 private val knownMessages =
     mapOf(
-        "The credentials are invalid." to "Correo o contraseña incorrectos.",
-        "A patient with this email is already registered." to "Ya existe una cuenta con este correo.",
-        "The selected time slot is no longer available." to "Ese horario ya no está disponible. Elige otro.",
-        "The optical store is not available." to "La óptica no está disponible en este momento.",
-        "This patient has already rated this optical store." to "Ya calificaste esta óptica antes.",
-        "This email is already registered as staff." to "Ese correo pertenece a una cuenta del personal.",
-        "Email address is invalid." to "El correo no es válido.",
-        "A cancelled appointment cannot be registered." to "La cita fue cancelada; no se puede atender.",
-        "The patient must be examined before generating a prescription." to "Primero registra el examen del paciente.",
-        "A closed clinical record cannot be modified." to "La ficha clínica ya está cerrada.",
-        "The clinical record has no optical prescription yet." to "El paciente todavía no tiene receta.",
-        "Only a draft quotation can be modified." to "Solo se puede cambiar una cotización en borrador.",
-        "A percentage discount cannot exceed 100." to "El descuento no puede pasar del 100 %.",
-        "The discount cannot exceed the quotation subtotal." to "El descuento no puede ser mayor que el subtotal.",
-        "A rejection reason is required." to "Escribe el motivo del rechazo.",
-        "Only an approved quotation can generate a sale." to "Primero el paciente debe aprobar la cotización.",
-        "This quotation already has a sale." to "Esta cotización ya tiene una venta.",
-        "A payment was already recorded for this sale." to "Esta venta ya tiene un pago registrado.",
-        "Only a paid sale can be closed." to "Primero registra el pago de la venta.",
-        "The payment gateway is not available. Try again later." to "El pago en línea no está disponible ahora. Intenta más tarde o paga en la óptica.",
-        "The payment gateway is not available." to "El pago en línea no está disponible ahora. Intenta más tarde o paga en la óptica.",
-        "All lenses must be completed before quality control." to "Primero marca todos los lentes como fabricados.",
-        "Lenses can only be completed while the work order is in the workshop." to "Los lentes se marcan cuando la orden está en el taller.",
-        "A finished work order can no longer be reassigned." to "La orden ya está terminada; no se puede reasignar.",
-        "Only a pending or in-workshop work order can be sent to a laboratory." to "Solo una orden pendiente o en taller se envía al laboratorio.",
-        "A delivered work order cannot be delayed." to "La orden ya fue entregada.",
-        "A delivered work order cannot change its status." to "La orden ya fue entregada.",
-        "A delay reason is required." to "Escribe el motivo del retraso.",
-        "A frame model with this SKU already exists." to "Ya existe una montura con ese SKU.",
-        "Frame model was not found." to "No existe una montura con ese SKU.",
-        "This optical store has no inventory." to "Tu óptica todavía no tiene inventario.",
-        "Supplier was not found." to "El proveedor ya no existe. Elige otro.",
-        "Price must be greater than zero." to "El precio debe ser mayor que cero.",
-        "Price is too high." to "El precio es demasiado alto.",
-        "Minimum stock cannot be negative." to "El stock mínimo no puede ser negativo.",
-        "Moved quantity must be greater than zero." to "La cantidad debe ser mayor que cero.",
-        "You cannot deactivate your own account." to "No puedes desactivar tu propia cuenta.",
-        "A staff member with this email is already registered." to "Ya hay un miembro del personal con ese correo.",
-        "This email is already registered as a patient." to "Ese correo ya pertenece a un paciente.",
-        "Staff members cannot have the PATIENT role." to "El personal no puede tener el rol de paciente.",
-        "Time slots cannot overlap." to "Ya hay turnos abiertos en ese rango. Elige otro horario.",
-        "Time slot end must be after its start." to "La hora de fin debe ser posterior a la de inicio.",
-        "The start date must not be after the end date." to "La fecha de inicio no puede ser posterior a la de fin.",
-        "The payment gateway is not configured." to "El pago en línea no está disponible ahora. Intenta más tarde o paga en la óptica.",
-        "The token has expired." to "Tu sesión expiró. Inicia sesión de nuevo.",
-        "The token is invalid." to "Tu sesión no es válida. Inicia sesión de nuevo.",
-        "Authentication is required." to "Inicia sesión para continuar.",
+        "The credentials are invalid." to tr(R.string.incorrectEmailOrPassword),
+        "A patient with this email is already registered." to tr(R.string.anAccountWithThisEmailAlreadyExists),
+        "The selected time slot is no longer available." to tr(R.string.thatTimeIsNoLongerAvailableChoose),
+        "The optical store is not available." to tr(R.string.theStoreIsNotAvailableRightNow),
+        "This patient has already rated this optical store." to tr(R.string.youAlreadyRatedThisStore),
+        "This email is already registered as staff." to tr(R.string.thatEmailBelongsToAStaffAccount),
+        "Email address is invalid." to tr(R.string.theEmailIsNotValid),
+        "A cancelled appointment cannot be registered." to tr(R.string.theAppointmentWasCancelledItCannotBe),
+        "The patient must be examined before generating a prescription." to tr(R.string.firstRecordThePatientSExam),
+        "A closed clinical record cannot be modified." to tr(R.string.theClinicalRecordIsAlreadyClosed),
+        "The clinical record has no optical prescription yet." to tr(R.string.thePatientDoesNotHaveAPrescription),
+        "Only a draft quotation can be modified." to tr(R.string.onlyADraftQuotationCanBeChanged),
+        "A percentage discount cannot exceed 100." to tr(R.string.theDiscountCannotExceed100),
+        "The discount cannot exceed the quotation subtotal." to tr(R.string.theDiscountCannotBeGreaterThanThe),
+        "A rejection reason is required." to tr(R.string.writeTheRejectionReason),
+        "Only an approved quotation can generate a sale." to tr(R.string.thePatientMustApproveTheQuotationFirst),
+        "This quotation already has a sale." to tr(R.string.thisQuotationAlreadyHasASale),
+        "A payment was already recorded for this sale." to tr(R.string.thisSaleAlreadyHasARecordedPayment),
+        "Only a paid sale can be closed." to tr(R.string.firstRecordTheSalePayment),
+        "The payment gateway is not available. Try again later." to tr(R.string.onlinePaymentIsNotAvailableRightNow),
+        "The payment gateway is not available." to tr(R.string.onlinePaymentIsNotAvailableRightNow),
+        "All lenses must be completed before quality control." to tr(R.string.firstMarkAllLensesAsMade),
+        "Lenses can only be completed while the work order is in the workshop." to tr(R.string.lensesAreMarkedWhenTheOrderIs),
+        "A finished work order can no longer be reassigned." to tr(R.string.theOrderIsAlreadyFinishedItCannot),
+        "Only a pending or in-workshop work order can be sent to a laboratory." to tr(R.string.onlyAPendingOrInWorkshopOrder),
+        "A delivered work order cannot be delayed." to tr(R.string.theOrderWasAlreadyDelivered),
+        "A delivered work order cannot change its status." to tr(R.string.theOrderWasAlreadyDelivered),
+        "A delay reason is required." to tr(R.string.enterTheReasonForTheDelay),
+        "A frame model with this SKU already exists." to tr(R.string.aFrameWithThatSkuAlreadyExists),
+        "Frame model was not found." to tr(R.string.thereIsNoFrameWithThatSku),
+        "This optical store has no inventory." to tr(R.string.yourStoreDoesNotHaveInventoryYet),
+        "Supplier was not found." to tr(R.string.theSupplierNoLongerExistsChooseAnother),
+        "Price must be greater than zero." to tr(R.string.thePriceMustBeGreaterThanZero),
+        "Price is too high." to tr(R.string.thePriceIsTooHigh),
+        "Minimum stock cannot be negative." to tr(R.string.theMinimumStockCannotBeNegative),
+        "Moved quantity must be greater than zero." to tr(R.string.theQuantityMustBeGreaterThanZero),
+        "You cannot deactivate your own account." to tr(R.string.youCannotDeactivateYourOwnAccount),
+        "A staff member with this email is already registered." to tr(R.string.thereIsAlreadyAStaffMemberWith),
+        "This email is already registered as a patient." to tr(R.string.thatEmailAlreadyBelongsToAPatient),
+        "Staff members cannot have the PATIENT role." to tr(R.string.staffMembersCannotHaveThePatientRole),
+        "Time slots cannot overlap." to tr(R.string.thereAreAlreadyOpenTimeSlotsInThat),
+        "Time slot end must be after its start." to tr(R.string.theEndTimeMustBeLaterThanThe),
+        "The start date must not be after the end date." to tr(R.string.theStartDateCannotBeAfterThe),
+        "The payment gateway is not configured." to tr(R.string.onlinePaymentIsNotAvailableRightNow),
+        "The token has expired." to tr(R.string.yourSessionExpiredLogInAgain),
+        "The token is invalid." to tr(R.string.yourSessionIsNotValidLogIn),
+        "Authentication is required." to tr(R.string.logInToContinue),
     )
 
 private val errorAdapter =
@@ -66,13 +68,13 @@ private val errorAdapter =
 
 private fun messageForStatus(code: Int): String =
     when (code) {
-        400 -> "Revisa los datos ingresados."
-        401 -> "Inicia sesión para continuar."
-        403 -> "No tienes permiso para hacer esta acción."
-        404 -> "No encontramos lo que buscas."
-        409 -> "No se pudo completar la acción por el estado actual. Actualiza e intenta de nuevo."
-        in 500..599 -> "El servidor tuvo un problema. Intenta de nuevo en unos minutos."
-        else -> "No se pudo completar la solicitud (código $code)."
+        400 -> tr(R.string.checkTheDataYouEntered)
+        401 -> tr(R.string.logInToContinue)
+        403 -> tr(R.string.youDoNotHavePermissionToDo)
+        404 -> tr(R.string.weCouldNotFindWhatYouAre)
+        409 -> tr(R.string.theActionCouldNotBeCompletedBecause)
+        in 500..599 -> tr(R.string.theServerHadAProblemTryAgain)
+        else -> tr(R.string.theRequestCouldNotBeCompletedCode, code)
     }
 
 fun Throwable.toUserMessage(): String {
@@ -86,12 +88,12 @@ fun Throwable.toUserMessage(): String {
     }
     val raw = message.orEmpty()
     if (raw.contains("10.0.2.2", ignoreCase = true)) {
-        return "No se pudo conectar al servidor. Si usas la variante local, levanta el backend en tu PC (puerto 8080). " +
-            "Si no, en Android Studio elige Build Variants → prodDebug para usar Render en la nube."
+        return tr(R.string.couldNotConnectToTheServerIf) +
+            tr(R.string.otherwiseInAndroidStudioChooseBuildVariants)
     }
     if (this is IOException) {
         // Sin internet la operación no llega al servidor (US20, escenario 2).
-        return "Sin conexión a internet. Esta operación requiere conexión y no se envió."
+        return tr(R.string.noInternetConnectionThisActionNeedsA)
     }
-    return raw.ifBlank { "Error inesperado. Intenta de nuevo." }
+    return raw.ifBlank { tr(R.string.unexpectedErrorTryAgain) }
 }

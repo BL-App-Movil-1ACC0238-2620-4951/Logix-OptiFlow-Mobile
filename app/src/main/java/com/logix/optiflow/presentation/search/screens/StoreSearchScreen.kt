@@ -84,6 +84,8 @@ import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.White
 import java.util.Locale
 import kotlinx.coroutines.delay
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
 @Composable
 fun StoreSearchScreen(nav: NavController) {
@@ -114,7 +116,7 @@ fun StoreSearchScreen(nav: NavController) {
         nav = nav,
         tab = PatientTab.SEARCH,
         topBar = {
-            PatientLightTopBar("Buscar", onBack = { nav.popBackStack() }) {
+            PatientLightTopBar(tr(R.string.search), onBack = { nav.popBackStack() }) {
                 BellButton(onClick = { nav.navigate(Routes.P_NOTIFICATIONS) })
             }
         },
@@ -129,7 +131,7 @@ fun StoreSearchScreen(nav: NavController) {
             SearchField(
                 value = state.nameQuery,
                 onValueChange = viewModel::onNameChange,
-                placeholder = "Buscar armazón, dirección, estilo...",
+                placeholder = tr(R.string.searchFramesAddressStyle),
                 onSearch = viewModel::search,
             )
             VSpace(20.dp)
@@ -152,9 +154,9 @@ fun StoreSearchScreen(nav: NavController) {
                 }
                 HSpace(14.dp)
                 Column(Modifier.weight(1f)) {
-                    Txt("¿YA SABES QUÉ TE GUSTA?", 10, weight = FontWeight.Bold, color = Electric)
-                    Txt("Busca por montura", 15, weight = FontWeight.Bold, color = DeepNavy)
-                    Txt("Elige un modelo y descubre dónde está disponible.", 12, color = Slate500, lineHeight = 15.sp)
+                    Txt(tr(R.string.alreadyKnowWhatYouLike), 10, weight = FontWeight.Bold, color = Electric)
+                    Txt(tr(R.string.searchByFrame), 15, weight = FontWeight.Bold, color = DeepNavy)
+                    Txt(tr(R.string.chooseAModelAndDiscoverWhereItIs), 12, color = Slate500, lineHeight = 15.sp)
                 }
                 LIcon(R.drawable.lucide_ic_chevron_right, Slate500, 20.dp)
             }
@@ -192,14 +194,14 @@ fun StoreSearchScreen(nav: NavController) {
             VSpace(28.dp)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Txt(
-                    if (state.userLocation != null) "Resultados cercanos" else "Resultados",
+                    if (state.userLocation != null) tr(R.string.nearbyResults) else tr(R.string.results),
                     17,
                     weight = FontWeight.Bold,
                     color = DeepNavy,
                     modifier = Modifier.weight(1f),
                 )
                 Txt(
-                    "Ver mapa",
+                    tr(R.string.viewMap),
                     12,
                     weight = FontWeight.Bold,
                     color = Electric,
@@ -292,8 +294,8 @@ private fun MapPreview(stores: List<OpticalStore>, userLocation: GeoPoint?, onOp
                 .tap(onOpen)
                 .padding(horizontal = 12.dp, vertical = 7.dp),
         ) {
-            val label = if (userLocation != null) "cerca de ti" else "en el mapa"
-            Txt("${stores.size} ópticas $label", 12, weight = FontWeight.Bold, color = DeepNavy)
+            val label = if (userLocation != null) tr(R.string.nearYou) else tr(R.string.onTheMap)
+            Txt(tr(R.string.opticalStores, stores.size, label), 12, weight = FontWeight.Bold, color = DeepNavy)
         }
     }
 }
@@ -319,7 +321,7 @@ private fun StoreCard(
         HSpace(12.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Pill(
-                text = firstSlot?.let(::firstSlotLabel) ?: "Sin turnos libres",
+                text = firstSlot?.let(::firstSlotLabel) ?: tr(R.string.noAvailableTimeSlots),
                 background = SkyTint,
                 color = DeepNavy,
                 icon = R.drawable.lucide_ic_clock,
@@ -330,10 +332,10 @@ private fun StoreCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LIcon(R.drawable.lucide_ic_map_pin, NavyBlue, 14.dp)
                 HSpace(5.dp)
-                val rating = store.rating?.let { String.format(Locale("es"), "%.1f", it) } ?: "—"
+                val rating = store.rating?.let { String.format(AppText.locale, "%.1f", it) } ?: "—"
                 Txt(listOfNotNull(rating, distanceKm?.let(::distanceLabel)).joinToString(" · "), 12, color = Slate500)
             }
-            Txt("Examen visual · Lentes · Monturas", 11, color = Slate400, maxLines = 1)
+            Txt(tr(R.string.eyeExaminationLensesFrames), 11, color = Slate400, maxLines = 1)
         }
         Box(Modifier.size(36.dp).clip(CircleShape).tap(onFavorite), contentAlignment = Alignment.Center) {
             LIcon(R.drawable.lucide_ic_heart, if (isFavorite) Electric else Slate400, 20.dp)

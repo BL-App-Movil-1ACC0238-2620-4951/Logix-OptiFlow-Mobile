@@ -4,6 +4,8 @@ import androidx.annotation.DrawableRes
 import com.logix.optiflow.R
 import com.logix.optiflow.domain.model.inventory.FrameModel
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
 /** El backend no guarda fotos de las monturas; cada SKU usa una de las fotos incluidas en la app. */
 private val imagesBySku =
@@ -26,4 +28,4 @@ val FrameModel.priceLabel: String
     get() = String.format(Locale.US, "S/ %.2f", price)
 
 val FrameModel.shapeLabel: String
-    get() = shape?.uppercase(Locale.forLanguageTag("es")) ?: "MONTURA"
+    get() = shape?.uppercase(AppText.locale) ?: tr(R.string.frame)

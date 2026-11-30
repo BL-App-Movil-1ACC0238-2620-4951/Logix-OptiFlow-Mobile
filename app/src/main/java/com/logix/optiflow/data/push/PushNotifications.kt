@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.logix.optiflow.MainActivity
 import com.logix.optiflow.R
+import com.logix.optiflow.i18n.tr
 
 /** Canal y aviso de las notificaciones push del paciente. */
 object PushNotifications {
@@ -19,8 +20,8 @@ object PushNotifications {
 
     fun createChannel(context: Context) {
         val channel =
-            NotificationChannel(CHANNEL_ID, "Citas y pedidos", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Recordatorios de citas, avisos de tus lentes y encuestas"
+            NotificationChannel(CHANNEL_ID, tr(R.string.appointmentsAndOrders), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr(R.string.appointmentRemindersLensUpdatesAndSurveys)
             }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }

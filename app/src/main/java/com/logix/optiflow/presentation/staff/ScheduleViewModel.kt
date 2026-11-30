@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 /** Días que el admin puede abrir, desde hoy. */
 const val SCHEDULE_DAYS = 14L
@@ -81,16 +83,16 @@ class ScheduleViewModel @Inject constructor(
         val from = parse(s.from)
         val to = parse(s.to)
         if (from == null || to == null) {
-            _uiState.update { it.copy(errorMessage = "Escribe las horas como HH:mm, por ejemplo 09:00.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterTheTimesAsHhMmForExample)) }
             return
         }
         if (!to.isAfter(from)) {
-            _uiState.update { it.copy(errorMessage = "La hora de fin debe ser posterior a la de inicio.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.theEndTimeMustBeLaterThanThe)) }
             return
         }
         val now = java.time.ZonedDateTime.now(STORE_ZONE)
         if (s.day == now.toLocalDate() && !from.isAfter(now.toLocalTime())) {
-            _uiState.update { it.copy(errorMessage = "Hoy solo se pueden abrir turnos que empiecen más tarde.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.onlyTimeSlotsStartingLaterTodayCanBe)) }
             return
         }
         val overlaps =
@@ -98,7 +100,7 @@ class ScheduleViewModel @Inject constructor(
                 s.daySlots.any { it.startDateTime < end && start < it.endDateTime }
             }
         if (overlaps) {
-            _uiState.update { it.copy(errorMessage = "Ya hay turnos abiertos en ese rango. Elige otro horario.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.thereAreAlreadyOpenTimeSlotsInThat)) }
             return
         }
         if (s.isSaving) return
@@ -106,7 +108,7 @@ class ScheduleViewModel @Inject constructor(
             _uiState.update { it.copy(isSaving = true, errorMessage = null, message = null) }
             publish(store, s.day, from, to, s.minutes, STORE_ZONE)
                 .onSuccess { created ->
-                    _uiState.update { it.copy(isSaving = false, message = "Se abrieron ${created.size} turnos.") }
+                    _uiState.update { it.copy(isSaving = false, message = tr(R.string.timeSlotsWereOpened, created.size)) }
                     load(store)
                 }
                 .onFailure { e ->

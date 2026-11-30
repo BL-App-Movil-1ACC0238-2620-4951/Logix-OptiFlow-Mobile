@@ -61,6 +61,7 @@ import com.logix.optiflow.presentation.theme.StaffAccent
 import com.logix.optiflow.presentation.theme.StaffBorder
 import com.logix.optiflow.presentation.theme.StaffInk
 import com.logix.optiflow.presentation.theme.White
+import com.logix.optiflow.i18n.tr
 
 /** Paso previo de la cotización: el asesor busca al paciente en el directorio. */
 @Composable
@@ -75,17 +76,17 @@ fun QuotePatientPickerScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Nueva cotización", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.newQuotation), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
-        Txt("¿Para qué paciente es la cotización?", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+        Txt(tr(R.string.whichPatientIsThisQuotationFor), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
         VSpace(4.dp)
-        Txt("Se usa su última receta.", 11, color = Slate400, family = Inter)
+        Txt(tr(R.string.theLatestPrescriptionIsUsed), 11, color = Slate400, family = Inter)
         VSpace(14.dp)
-        SearchField(query, { query = it }, "Buscar por nombre, correo o teléfono")
+        SearchField(query, { query = it }, tr(R.string.searchByNameEmailOrPhone))
         VSpace(14.dp)
         if (patients.isEmpty()) {
-            Txt("No hay pacientes que coincidan.", 12, color = Slate400, family = Inter)
+            Txt(tr(R.string.noPatientsMatchYourSearch), 12, color = Slate400, family = Inter)
         }
         patients.forEach { patient ->
             Row(
@@ -125,7 +126,7 @@ fun QuoteScreen(nav: NavController, patientId: String) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar(if (quotation == null) "Nueva cotización" else "Cotización", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(if (quotation == null) tr(R.string.newQuotation) else tr(R.string.quotation), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         Row(
@@ -135,18 +136,18 @@ fun QuoteScreen(nav: NavController, patientId: String) {
             StaffInitials(patient?.initials ?: "—", size = 42.dp, fontSize = 13)
             HSpace(12.dp)
             Column(Modifier.weight(1f)) {
-                Txt("Paciente", 9, color = StaffInk, family = Inter)
-                Txt(patient?.name ?: "Paciente", 12, color = StaffInk, family = Inter)
+                Txt(tr(R.string.patient), 9, color = StaffInk, family = Inter)
+                Txt(patient?.name ?: tr(R.string.patient), 12, color = StaffInk, family = Inter)
                 if (state.prescriptionLabel.isNotBlank()) Txt(state.prescriptionLabel, 9, color = StaffAccent, family = Inter)
             }
         }
         VSpace(20.dp)
         when {
-            state.isLoading -> Txt("Cargando…", 12, color = Slate400, family = Inter)
+            state.isLoading -> Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
             state.blockedMessage != null -> {
                 Notice(state.blockedMessage!!, ErrorBg, ErrorRed)
                 VSpace(16.dp)
-                StaffButton("Ver ficha del paciente", { nav.navigate(Routes.staffPatient(patientId)) })
+                StaffButton(tr(R.string.viewPatientRecord), { nav.navigate(Routes.staffPatient(patientId)) })
             }
             quotation == null -> QuoteBuilder(state, vm)
             else -> QuoteDetail(nav, state, quotation, vm)
@@ -162,13 +163,13 @@ fun QuoteScreen(nav: NavController, patientId: String) {
 @Composable
 private fun QuoteBuilder(state: QuoteUiState, vm: QuoteViewModel) {
     state.lastRejectedReason?.let {
-        Notice("La cotización anterior fue rechazada: $it", ErrorBg, ErrorRed)
+        Notice(tr(R.string.thePreviousQuotationWasRejected, it), ErrorBg, ErrorRed)
         VSpace(16.dp)
     }
-    Txt("Montura", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.frame4), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(10.dp)
     if (state.frames.isEmpty()) {
-        Txt("No se pudo cargar el catálogo de monturas.", 11, color = Slate400, family = Inter)
+        Txt(tr(R.string.theFrameCatalogCouldNotBeLoaded), 11, color = Slate400, family = Inter)
     }
     state.frames.forEach { frame ->
         val selected = frame.sku == state.frameSku
@@ -184,7 +185,7 @@ private fun QuoteBuilder(state: QuoteUiState, vm: QuoteViewModel) {
                 Txt(frame.name, 13, color = StaffInk, family = Inter)
                 Txt(listOfNotNull(frame.material, frame.color, frame.sku).joinToString(" · "), 10, color = Slate400, family = Inter)
                 units?.let {
-                    Txt(if (it == 0) "Sin stock en esta óptica" else "$it en esta óptica", 10, color = if (it == 0) ErrorRed else Emerald700, family = Inter)
+                    Txt(if (it == 0) tr(R.string.outOfStockAtThisOpticalStore) else tr(R.string.atThisOpticalStore, it), 10, color = if (it == 0) ErrorRed else Emerald700, family = Inter)
                 }
             }
             Txt(soles(frame.price), 12, color = if (selected) StaffAccent else StaffInk, family = Inter)
@@ -196,45 +197,48 @@ private fun QuoteBuilder(state: QuoteUiState, vm: QuoteViewModel) {
         VSpace(8.dp)
     }
     VSpace(16.dp)
-    Txt("Lentes", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.lenses), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(10.dp)
-    ChipRows(LENS_OPTIONS.map { it.name }, { LENS_OPTIONS.indexOfFirst { o -> o.name == it } == state.lensIndex }) {
-        vm.selectLens(LENS_OPTIONS.indexOfFirst { o -> o.name == it })
+    ChipRows(LENS_OPTIONS.map { it.label }, { LENS_OPTIONS.indexOfFirst { o -> o.label == it } == state.lensIndex }) {
+        vm.selectLens(LENS_OPTIONS.indexOfFirst { o -> o.label == it })
     }
     if (state.lensIndex != null) {
         VSpace(10.dp)
-        StaffLabel("Precio de los lentes (S/)")
+        StaffLabel(tr(R.string.lensPriceS))
         VSpace(6.dp)
         StaffInput(state.lensPrice, vm::setLensPrice, "0.00", keyboardType = KeyboardType.Decimal)
     }
     VSpace(16.dp)
-    Txt("Tratamientos", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.treatments), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(10.dp)
-    ChipRows(TREATMENT_OPTIONS.map { "${it.name} · ${soles(it.price)}" }, { label -> state.treatments.any { label.startsWith("$it ·") } }) { label ->
-        vm.toggleTreatment(label.substringBefore(" ·"))
+    ChipRows(
+        TREATMENT_OPTIONS.map { "${it.label} · ${soles(it.price)}" },
+        { label -> TREATMENT_OPTIONS.any { o -> o.name in state.treatments && label.startsWith("${o.label} ·") } },
+    ) { label ->
+        TREATMENT_OPTIONS.firstOrNull { o -> label.startsWith("${o.label} ·") }?.let { vm.toggleTreatment(it.name) }
     }
     VSpace(18.dp)
     val items = state.draftItems
     Column(Modifier.fillMaxWidth().staffCard().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        if (items.isEmpty()) KeyValueRow("Sin productos", "—", 11, 11)
+        if (items.isEmpty()) KeyValueRow(tr(R.string.noProducts), "—", 11, 11)
         items.forEach { KeyValueRow(it.description, soles(it.unitPrice * it.quantity), 11, 11) }
         Divider(Lavender, thickness = 2.dp)
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-            Txt("Subtotal", 15, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
+            Txt(tr(R.string.subtotal), 15, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
             Txt(soles(items.sumOf { it.unitPrice * it.quantity }), 15, color = StaffInk, family = Inter)
         }
     }
     VSpace(20.dp)
-    StaffButton(if (state.isSaving) "Generando…" else "Generar cotización", { vm.generate() })
+    StaffButton(if (state.isSaving) tr(R.string.generating) else tr(R.string.generateQuotation), { vm.generate() })
 }
 
 @Composable
 private fun QuoteDetail(nav: NavController, state: QuoteUiState, quotation: Quotation, vm: QuoteViewModel) {
     val draft = quotation.status == QuotationStatus.DRAFT
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Txt("Productos", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
+        Txt(tr(R.string.products), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
         Txt(
-            if (draft) "Borrador" else "Aprobada",
+            if (draft) tr(R.string.draft) else tr(R.string.approved),
             10,
             color = if (draft) StaffAccent else Emerald700,
             family = Inter,
@@ -248,62 +252,62 @@ private fun QuoteDetail(nav: NavController, state: QuoteUiState, quotation: Quot
             KeyValueRow(label, soles(it.unitPrice * it.quantity), 11, 11)
         }
         Divider(Lavender, thickness = 2.dp)
-        KeyValueRow("Subtotal", soles(quotation.subtotal), 11, 11)
+        KeyValueRow(tr(R.string.subtotal), soles(quotation.subtotal), 11, 11)
         quotation.discount?.let {
-            val detail = if (it.type == "PERCENTAGE") "${it.value.toBigDecimal().stripTrailingZeros().toPlainString()} %" else "monto fijo"
-            KeyValueRow("Descuento ($detail)", "-${soles(it.amount)}", 11, 11)
+            val detail = if (it.type == "PERCENTAGE") "${it.value.toBigDecimal().stripTrailingZeros().toPlainString()} %" else tr(R.string.fixedAmount)
+            KeyValueRow(tr(R.string.discount2, detail), "-${soles(it.amount)}", 11, 11)
             it.reason?.let { reason -> Txt(reason, 10, color = Slate400, family = Inter) }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-            Txt("Total", 16, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
+            Txt(tr(R.string.total), 16, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
             Txt(soles(quotation.total), 16, color = StaffInk, family = Inter)
         }
     }
     VSpace(20.dp)
     if (!draft) {
         Notice(
-            if (state.sale == null) "El paciente aceptó la cotización. Ya se puede registrar la venta." else "La venta de esta cotización ya está registrada.",
+            if (state.sale == null) tr(R.string.thePatientAcceptedTheQuotationTheSaleCan) else tr(R.string.theSaleForThisQuotationIsAlreadyRecorded),
             Emerald50,
             Emerald700,
         )
         VSpace(16.dp)
         StaffButton(
             when {
-                state.isSaving -> "Registrando…"
-                state.sale == null -> "Registrar venta"
-                else -> "Ver venta"
+                state.isSaving -> tr(R.string.registering)
+                state.sale == null -> tr(R.string.recordSale)
+                else -> tr(R.string.viewSale)
             },
             { vm.startSale() },
             R.drawable.lucide_ic_credit_card,
         )
         return
     }
-    Txt("Descuento o promoción", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.discountOrPromotion), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(10.dp)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StaffChip("Porcentaje", state.discountIsPercentage) { vm.setDiscountType(true) }
-        StaffChip("Monto fijo (S/)", !state.discountIsPercentage) { vm.setDiscountType(false) }
+        StaffChip(tr(R.string.percentage), state.discountIsPercentage) { vm.setDiscountType(true) }
+        StaffChip(tr(R.string.fixedAmountS), !state.discountIsPercentage) { vm.setDiscountType(false) }
     }
     VSpace(10.dp)
-    StaffInput(state.discountValue, vm::setDiscountValue, if (state.discountIsPercentage) "Ej. 10" else "Ej. 50.00", keyboardType = KeyboardType.Decimal)
+    StaffInput(state.discountValue, vm::setDiscountValue, if (state.discountIsPercentage) tr(R.string.eG10) else tr(R.string.eG5000), keyboardType = KeyboardType.Decimal)
     VSpace(8.dp)
-    StaffInput(state.discountReason, vm::setDiscountReason, "Motivo (opcional), ej. Campaña escolar")
+    StaffInput(state.discountReason, vm::setDiscountReason, tr(R.string.reasonOptionalEGSchoolCampaign))
     VSpace(10.dp)
-    StaffButton("Aplicar descuento", { vm.applyDiscount() }, background = White, contentColor = StaffInk, border = StaffBorder)
+    StaffButton(tr(R.string.applyDiscount), { vm.applyDiscount() }, background = White, contentColor = StaffInk, border = StaffBorder)
     VSpace(24.dp)
     if (state.showReject) {
-        StaffLabel("Motivo del rechazo")
+        StaffLabel(tr(R.string.reasonForRejection))
         VSpace(6.dp)
-        StaffInput(state.rejectReason, vm::setRejectReason, "Ej. El paciente lo pensará")
+        StaffInput(state.rejectReason, vm::setRejectReason, tr(R.string.eGThePatientWillThinkAboutIt))
         VSpace(10.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StaffButton("Cancelar", { vm.showReject(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
-            StaffButton(if (state.isSaving) "Guardando…" else "Rechazar", { vm.reject() }, background = ErrorRed, modifier = Modifier.weight(1f))
+            StaffButton(tr(R.string.cancel), { vm.showReject(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
+            StaffButton(if (state.isSaving) tr(R.string.saving2) else tr(R.string.reject), { vm.reject() }, background = ErrorRed, modifier = Modifier.weight(1f))
         }
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StaffButton("Rechazar", { vm.showReject(true) }, background = White, contentColor = ErrorRed, border = StaffBorder, modifier = Modifier.weight(1f))
-            StaffButton(if (state.isSaving) "Guardando…" else "Aprobar", { vm.approve() }, modifier = Modifier.weight(1f))
+            StaffButton(tr(R.string.reject), { vm.showReject(true) }, background = White, contentColor = ErrorRed, border = StaffBorder, modifier = Modifier.weight(1f))
+            StaffButton(if (state.isSaving) tr(R.string.saving2) else tr(R.string.approve), { vm.approve() }, modifier = Modifier.weight(1f))
         }
     }
 }

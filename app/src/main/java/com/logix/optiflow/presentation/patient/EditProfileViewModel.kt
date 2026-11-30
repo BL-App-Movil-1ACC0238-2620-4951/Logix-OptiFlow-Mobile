@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
 
 data class EditProfileUiState(
     val isLoading: Boolean = true,
@@ -40,7 +42,7 @@ class EditProfileViewModel @Inject constructor(
         viewModelScope.launch {
             val session = patientRepository.getSession()
             if (session == null) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = "Inicia sesión para editar tu perfil.") }
+                _uiState.update { it.copy(isLoading = false, errorMessage = tr(R.string.signInToEditYourProfile)) }
                 return@launch
             }
             patientRepository.getPatient(session.patientId)
@@ -73,14 +75,14 @@ class EditProfileViewModel @Inject constructor(
         if (s.isSaving) return
         val name = s.name.trim()
         val phone = s.phone.trim()
-        if (name.length < 2) return _uiState.update { it.copy(errorMessage = "Escribe tu nombre completo.") }
-        if (phone.isEmpty()) return _uiState.update { it.copy(errorMessage = "Escribe tu teléfono.") }
+        if (name.length < 2) return _uiState.update { it.copy(errorMessage = tr(R.string.enterYourFullName)) }
+        if (phone.isEmpty()) return _uiState.update { it.copy(errorMessage = tr(R.string.enterYourPhoneNumber)) }
         val birthDate =
             if (s.birthDate.isBlank()) {
                 null
             } else {
                 parseBirthDate(s.birthDate)
-                    ?: return _uiState.update { it.copy(errorMessage = "Escribe la fecha como 24/05/1990.") }
+                    ?: return _uiState.update { it.copy(errorMessage = tr(R.string.enterTheDateAs24051990)) }
             }
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }

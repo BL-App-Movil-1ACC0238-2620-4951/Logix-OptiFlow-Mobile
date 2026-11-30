@@ -57,9 +57,11 @@ import com.logix.optiflow.presentation.theme.StaffInk
 import com.logix.optiflow.presentation.theme.White
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
 private val HISTORY_TIME: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM · HH:mm", Locale.forLanguageTag("es-PE")).withZone(STORE_ZONE)
+    DateTimeFormatter.ofPattern("d MMM · HH:mm", AppText.locale).withZone(STORE_ZONE)
 
 fun workOrderCode(order: WorkOrder): String = "OT-" + order.id.toString().take(4).uppercase(Locale.US)
 
@@ -79,11 +81,11 @@ fun WorkOrderScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Orden de trabajo", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.workOrder), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         when {
-            state.isLoading -> Txt("Cargando…", 12, color = Slate400, family = Inter)
+            state.isLoading -> Txt(tr(R.string.loading), 12, color = Slate400, family = Inter)
             order == null -> Unit
             else -> OrderContent(order, patientName, canEdit, state, vm)
         }
@@ -113,16 +115,16 @@ private fun OrderContent(order: WorkOrder, patientName: String?, canEdit: Boolea
             StaffPill(workOrderStatusLabel(order.status), background = White)
             if (order.delayed && order.status != WorkOrderStatus.DELIVERED) {
                 HSpace(8.dp)
-                StaffPill("Atrasada", icon = R.drawable.lucide_ic_bell, background = White)
+                StaffPill(tr(R.string.delayed), icon = R.drawable.lucide_ic_bell, background = White)
             }
         }
         VSpace(14.dp)
-        Txt("${workOrderCode(order)} · ${patientName ?: "Paciente"}", 20, color = StaffInk, family = Inter)
+        Txt("${workOrderCode(order)} · ${patientName ?: tr(R.string.patient)}", 20, color = StaffInk, family = Inter)
         VSpace(6.dp)
         Txt(
             when {
-                order.status == WorkOrderStatus.DELIVERED -> "Entregada"
-                else -> "Entrega estimada: ${workOrderDate(order.estimatedDeliveryDate) ?: "sin fecha"}"
+                order.status == WorkOrderStatus.DELIVERED -> tr(R.string.delivered)
+                else -> tr(R.string.estimatedDelivery2, workOrderDate(order.estimatedDeliveryDate) ?: tr(R.string.noDate2))
             },
             11,
             color = StaffAccent,
@@ -130,15 +132,15 @@ private fun OrderContent(order: WorkOrder, patientName: String?, canEdit: Boolea
         )
         order.deliveryDelay?.reason?.let {
             VSpace(4.dp)
-            Txt("Retraso: $it", 11, color = ErrorRed, family = Inter)
+            Txt(tr(R.string.delay, it), 11, color = ErrorRed, family = Inter)
         }
     }
 
     VSpace(22.dp)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Txt("Lentes", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
+        Txt(tr(R.string.lenses), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter, modifier = Modifier.weight(1f))
         val canMark = canEdit && order.status == WorkOrderStatus.IN_WORKSHOP && order.lenses.any { !it.completed }
-        if (canMark) Txt("Marcar todos", 12, color = StaffAccent, family = Inter, modifier = Modifier.tap { vm.completeAllLenses() })
+        if (canMark) Txt(tr(R.string.markAll), 12, color = StaffAccent, family = Inter, modifier = Modifier.tap { vm.completeAllLenses() })
     }
     VSpace(10.dp)
     Column(Modifier.fillMaxWidth().staffCard().padding(horizontal = 14.dp, vertical = 6.dp)) {
@@ -148,25 +150,25 @@ private fun OrderContent(order: WorkOrder, patientName: String?, canEdit: Boolea
                 LIcon(if (lens.completed) R.drawable.lucide_ic_check else R.drawable.lucide_ic_clock, if (lens.completed) Emerald700 else StaffAccent, 18.dp)
                 HSpace(10.dp)
                 Column(Modifier.weight(1f)) {
-                    Txt(lens.specifications ?: "Lente", 11, color = StaffInk, family = Inter)
-                    Txt(if (lens.completed) "Fabricado" else "Por fabricar", 9, color = Slate400, family = Inter)
+                    Txt(lens.specifications ?: tr(R.string.lens), 11, color = StaffInk, family = Inter)
+                    Txt(if (lens.completed) tr(R.string.manufactured) else tr(R.string.awaitingManufacture), 9, color = Slate400, family = Inter)
                 }
                 val id = lens.id
                 if (canEdit && !lens.completed && order.status == WorkOrderStatus.IN_WORKSHOP && id != null) {
-                    Txt("Marcar", 12, color = StaffAccent, family = Inter, modifier = Modifier.tap { vm.completeLens(id) })
+                    Txt(tr(R.string.mark), 12, color = StaffAccent, family = Inter, modifier = Modifier.tap { vm.completeLens(id) })
                 }
             }
         }
     }
     if (canEdit && order.status == WorkOrderStatus.PENDING) {
         VSpace(6.dp)
-        Txt("Los lentes se marcan cuando la orden está en el taller.", 10, color = Slate400, family = Inter)
+        Txt(tr(R.string.lensesAreMarkedWhenTheOrderIs), 10, color = Slate400, family = Inter)
     }
 
     VSpace(20.dp)
-    Txt("Técnico", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.technician), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(6.dp)
-    Txt(order.technician?.name ?: "Sin asignar", 12, color = StaffInk, family = Inter)
+    Txt(order.technician?.name ?: tr(R.string.unassigned), 12, color = StaffInk, family = Inter)
     if (canEdit && !finished && state.technicians.isNotEmpty()) {
         VSpace(8.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,9 +179,9 @@ private fun OrderContent(order: WorkOrder, patientName: String?, canEdit: Boolea
     }
 
     VSpace(20.dp)
-    Txt("Laboratorio", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.laboratory), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(6.dp)
-    Txt(order.laboratory?.name ?: "Taller de la óptica", 12, color = StaffInk, family = Inter)
+    Txt(order.laboratory?.name ?: tr(R.string.opticalStoreWorkshop), 12, color = StaffInk, family = Inter)
     val canSend = canEdit && (order.status == WorkOrderStatus.PENDING || order.status == WorkOrderStatus.IN_WORKSHOP)
     if (canSend && state.laboratories.isNotEmpty()) {
         VSpace(8.dp)
@@ -191,7 +193,7 @@ private fun OrderContent(order: WorkOrder, patientName: String?, canEdit: Boolea
     }
 
     VSpace(20.dp)
-    Txt("Historial", 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
+    Txt(tr(R.string.history), 15, weight = FontWeight.Bold, color = StaffInk, family = Inter)
     VSpace(8.dp)
     Column(Modifier.fillMaxWidth().staffCard().padding(horizontal = 14.dp, vertical = 8.dp)) {
         order.statusHistory.forEach { change ->
@@ -208,28 +210,28 @@ private fun OrderContent(order: WorkOrder, patientName: String?, canEdit: Boolea
     if (next != null) {
         val label =
             when {
-                state.isSaving -> "Guardando…"
-                next == WorkOrderStatus.DELIVERED -> "Registrar entrega al paciente"
-                else -> "Pasar a ${workOrderStatusLabel(next).lowercase()}"
+                state.isSaving -> tr(R.string.saving2)
+                next == WorkOrderStatus.DELIVERED -> tr(R.string.recordDeliveryToThePatient)
+                else -> tr(R.string.moveTo, workOrderStatusLabel(next).lowercase())
             }
         StaffButton(label, { vm.advance() }, R.drawable.lucide_ic_chevron_right)
     }
     VSpace(12.dp)
     if (state.showDelay) {
-        StaffLabel("Motivo del retraso")
+        StaffLabel(tr(R.string.reasonForDelay))
         VSpace(6.dp)
-        StaffInput(state.delayReason, vm::setDelayReason, "Ej. El laboratorio no tiene el material")
+        StaffInput(state.delayReason, vm::setDelayReason, tr(R.string.eGTheLaboratoryIsOutOfThe))
         VSpace(10.dp)
-        StaffLabel("Nueva fecha de entrega")
+        StaffLabel(tr(R.string.newDeliveryDate))
         VSpace(6.dp)
         StaffInput(state.delayDate, vm::setDelayDate, "dd/mm/aaaa", keyboardType = KeyboardType.Number)
         VSpace(10.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StaffButton("Cancelar", { vm.showDelay(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
-            StaffButton("Reportar", { vm.reportDelay() }, background = ErrorRed, modifier = Modifier.weight(1f))
+            StaffButton(tr(R.string.cancel), { vm.showDelay(false) }, background = White, contentColor = StaffInk, border = StaffBorder, modifier = Modifier.weight(1f))
+            StaffButton(tr(R.string.report), { vm.reportDelay() }, background = ErrorRed, modifier = Modifier.weight(1f))
         }
     } else {
-        StaffButton("Reportar retraso", { vm.showDelay(true) }, background = White, contentColor = ErrorRed, border = StaffBorder)
+        StaffButton(tr(R.string.reportDelay), { vm.showDelay(true) }, background = White, contentColor = ErrorRed, border = StaffBorder)
     }
 }
 

@@ -22,22 +22,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.R
+import com.logix.optiflow.i18n.AppText
 
 /** Días hacia atrás que se muestran en el historial de una montura. */
 const val MOVEMENT_DAYS = 30L
 
 private val MOVEMENT_TIME: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLanguageTag("es-PE")).withZone(STORE_ZONE)
+    DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", AppText.locale).withZone(STORE_ZONE)
 
 /** "10 nov 2026, 17:20" en la hora de la óptica. */
 fun movementTime(instant: Instant?): String = instant?.let { MOVEMENT_TIME.format(it).replace(".", "") } ?: "—"
 
 fun movementReason(movement: StockMovement): String =
     when (movement.reason) {
-        "REPLENISHMENT" -> "Reposición de proveedor"
-        "SALE" -> "Venta"
-        "ADJUSTMENT" -> "Ajuste"
-        else -> if (movement.isEntry) "Entrada" else "Salida"
+        "REPLENISHMENT" -> tr(R.string.supplierReplenishment)
+        "SALE" -> tr(R.string.sale)
+        "ADJUSTMENT" -> tr(R.string.adjustment)
+        else -> if (movement.isEntry) tr(R.string.stockIn) else tr(R.string.stockOut)
     }
 
 data class FrameStockUiState(
@@ -98,7 +101,7 @@ class FrameStockViewModel @Inject constructor(
         val state = _uiState.value
         val price = state.priceInput.toDoubleOrNull()
         if (price == null || price <= 0.0) {
-            _uiState.update { it.copy(errorMessage = "Escribe un precio mayor que cero.") }
+            _uiState.update { it.copy(errorMessage = tr(R.string.enterAPriceGreaterThanZero)) }
             return
         }
         if (state.isSaving) return
@@ -109,7 +112,7 @@ class FrameStockViewModel @Inject constructor(
                     _uiState.update {
                         // El PATCH no trae el stock de la óptica; se conserva el que ya se mostraba.
                         val frame = updated.copy(quantity = it.frame?.quantity, minimumStock = it.frame?.minimumStock)
-                        it.copy(isSaving = false, frame = frame, editingPrice = false, message = "Precio actualizado a ${soles(frame.price)}.")
+                        it.copy(isSaving = false, frame = frame, editingPrice = false, message = tr(R.string.priceUpdatedTo, soles(frame.price)))
                     }
                 }
                 .onFailure { error -> _uiState.update { it.copy(isSaving = false, errorMessage = error.toUserMessage()) } }

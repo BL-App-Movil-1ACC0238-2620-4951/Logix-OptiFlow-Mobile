@@ -81,6 +81,8 @@ import com.logix.optiflow.presentation.theme.White
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.i18n.AppText
 
 private val AccentLight = Color(0xFF60A5FA)
 
@@ -99,7 +101,7 @@ fun NewPatientScreen(nav: NavController) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Nuevo Cliente", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.newPatient), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         StaffHero(padding = PaddingValues(20.dp, 22.dp)) {
@@ -107,44 +109,44 @@ fun NewPatientScreen(nav: NavController) {
                 StaffIconTile(R.drawable.lucide_ic_file_text, size = 36.dp, background = White, radius = 10.dp)
                 HSpace(14.dp)
                 Column {
-                    Txt("FICHA DIGITAL", 9, color = AccentLight, family = Inter, letterSpacing = 1.sp)
+                    Txt(tr(R.string.digitalRecord), 9, color = AccentLight, family = Inter, letterSpacing = 1.sp)
                     VSpace(6.dp)
-                    Txt("Registro rápido de paciente", 18, color = White, family = Inter)
+                    Txt(tr(R.string.quickPatientRegistration), 18, color = White, family = Inter)
                     VSpace(6.dp)
-                    Txt("El paciente podrá entrar a la app con su correo y su DNI como contraseña.", 9, color = White.copy(alpha = 0.85f), family = Inter)
+                    Txt(tr(R.string.thePatientCanSignInWithTheirEmail), 9, color = White.copy(alpha = 0.85f), family = Inter)
                 }
             }
         }
         VSpace(18.dp)
-        StaffLabel("Nombre completo")
+        StaffLabel(tr(R.string.fullName))
         VSpace(10.dp)
-        StaffInput(name, { name = it.take(80) }, "Camila Paz Morales", R.drawable.lucide_ic_user)
+        StaffInput(name, { name = it.take(80) }, tr(R.string.camilaPazMorales), R.drawable.lucide_ic_user)
         VSpace(20.dp)
-        StaffLabel("Correo electrónico")
+        StaffLabel(tr(R.string.emailAddress))
         VSpace(10.dp)
-        StaffInput(email, { email = it.trim() }, "camila@correo.com", R.drawable.lucide_ic_mail, KeyboardType.Email)
+        StaffInput(email, { email = it.trim() }, tr(R.string.staffEmailPlaceholder), R.drawable.lucide_ic_mail, KeyboardType.Email)
         VSpace(20.dp)
-        StaffLabel("Teléfono móvil")
+        StaffLabel(tr(R.string.mobilePhone))
         VSpace(10.dp)
         StaffInput(phone, { phone = it.take(20) }, "987 654 321", R.drawable.lucide_ic_phone, KeyboardType.Phone)
         VSpace(20.dp)
-        StaffLabel("DNI", "Será su contraseña temporal")
+        StaffLabel("DNI", tr(R.string.thisWillBeTheirTemporaryPassword))
         VSpace(10.dp)
         StaffInput(dni, { dni = it.filter(Char::isDigit).take(8) }, "45879632", R.drawable.lucide_ic_credit_card, KeyboardType.Number)
         VSpace(20.dp)
-        StaffLabel("Fecha de nacimiento", "Opcional · dd/mm/aaaa")
+        StaffLabel(tr(R.string.dateOfBirth), tr(R.string.optionalDdMmYyyy))
         VSpace(10.dp)
         StaffInput(birthDate, { birthDate = it.take(10) }, "24/05/1990", R.drawable.lucide_ic_calendar, KeyboardType.Number)
         VSpace(28.dp)
-        StaffButton(if (saving) "Guardando..." else "Guardar paciente", onClick = {
+        StaffButton(if (saving) tr(R.string.saving) else tr(R.string.savePatient), onClick = {
             val birth = parseBirthDate(birthDate)
             val error =
                 when {
-                    name.trim().length < 2 -> "Ingresa el nombre del paciente"
-                    !EMAIL_REGEX.matches(email) -> "Ingresa un correo válido"
-                    phone.isBlank() -> "Ingresa el teléfono del paciente"
-                    dni.length != 8 -> "El DNI debe tener 8 dígitos"
-                    birthDate.isNotBlank() && birth == null -> "La fecha de nacimiento no es válida"
+                    name.trim().length < 2 -> tr(R.string.enterThePatientSName)
+                    !EMAIL_REGEX.matches(email) -> tr(R.string.enterAValidEmail)
+                    phone.isBlank() -> tr(R.string.enterThePatientSPhone)
+                    dni.length != 8 -> tr(R.string.theDniMustHave8Digits)
+                    birthDate.isNotBlank() && birth == null -> tr(R.string.theDateOfBirthIsNotValid)
                     else -> null
                 }
             if (error != null) {
@@ -154,7 +156,7 @@ fun NewPatientScreen(nav: NavController) {
                 vm.registerPatient(name.trim(), email, phone.trim(), dni, birth) { patientId, message ->
                     saving = false
                     if (patientId != null) {
-                        Toast.makeText(context, "Paciente registrado", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, tr(R.string.registeredPatient), Toast.LENGTH_SHORT).show()
                         nav.navigate(Routes.staffPatient(patientId)) { popUpTo(Routes.S_PATIENTS) }
                     } else {
                         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -164,7 +166,7 @@ fun NewPatientScreen(nav: NavController) {
         }, icon = R.drawable.lucide_ic_check)
         VSpace(14.dp)
         Txt(
-            "Cancelar",
+            tr(R.string.cancel),
             13,
             weight = FontWeight.Bold,
             color = StaffAccent,
@@ -194,7 +196,7 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
     LaunchedEffect(staff.storeId) { vm.load(staff.storeId, patientId) }
     LaunchedEffect(state.booked) {
         if (state.booked) {
-            Toast.makeText(context, "Cita agendada.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr(R.string.appointmentBooked), Toast.LENGTH_SHORT).show()
             // La agenda muestra el día de la cita recién agendada.
             state.day?.let { staffVm.refreshAgenda(it) }
             nav.popBackStack()
@@ -206,7 +208,7 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Nueva cita", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.newAppointment), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(16.dp)
         StaffHero(radius = 20.dp, padding = PaddingValues(18.dp, 18.dp)) {
@@ -214,17 +216,17 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
                 StaffIconTile(R.drawable.lucide_ic_calendar, size = 36.dp, background = White, radius = 10.dp)
                 HSpace(14.dp)
                 Column {
-                    Txt("AGENDAMIENTO · PASO ÚNICO", 9, color = AccentLight, family = Inter, letterSpacing = 1.sp)
+                    Txt(tr(R.string.bookingSingleStep), 9, color = AccentLight, family = Inter, letterSpacing = 1.sp)
                     VSpace(4.dp)
-                    Txt("Datos de la cita", 18, color = White, family = Inter)
+                    Txt(tr(R.string.appointmentDetails), 18, color = White, family = Inter)
                 }
             }
         }
         VSpace(18.dp)
-        StaffLabel("Paciente", "Registrado en OptiFlow")
+        StaffLabel(tr(R.string.patient), tr(R.string.registeredInOptiflow))
         VSpace(8.dp)
         StaffSelect(
-            patient?.fullName ?: "Elegir paciente",
+            patient?.fullName ?: tr(R.string.choosePatient),
             if (patient == null) R.drawable.lucide_ic_user else null,
             onClick = { choosingPatient = !choosingPatient },
             leading = patient?.let { p -> { StaffInitials(p.initials, size = 28.dp, fontSize = 9) } },
@@ -232,7 +234,7 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
         if (choosingPatient) {
             VSpace(8.dp)
             if (staff.patients.isEmpty()) {
-                EmptyCard("Todavía no hay pacientes registrados.")
+                EmptyCard(tr(R.string.noPatientsHaveBeenRegisteredYet))
             } else {
                 Column(Modifier.fillMaxWidth().staffCard()) {
                     staff.patients.forEach { p ->
@@ -254,16 +256,16 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
             }
         }
         VSpace(22.dp)
-        StaffSectionTitle("Fecha", "Turnos libres de tu óptica")
+        StaffSectionTitle(tr(R.string.date), tr(R.string.availableSlotsAtYourOpticalStore))
         VSpace(12.dp)
         when {
-            state.isLoading -> EmptyCard("Cargando horarios...")
+            state.isLoading -> EmptyCard(tr(R.string.loadingAvailableTimes))
             state.slots.isEmpty() ->
-                EmptyCard("No hay turnos libres. El administrador puede abrirlos en Más > Horarios de atención.")
+                EmptyCard(tr(R.string.thereAreNoAvailableSlotsTheAdministratorCan))
             else -> {
                 ChoiceGrid(state.days, state.day, { it.format(DAY_CHIP) }) { vm.selectDay(it) }
                 VSpace(12.dp)
-                StaffSectionTitle("Hora", "Selecciona horario")
+                StaffSectionTitle(tr(R.string.time), tr(R.string.selectTime))
                 VSpace(12.dp)
                 val hours = state.daySlots.associate { it.id to it.startDateTime.atZone(STORE_ZONE).toLocalTime().format(HOUR_CHIP) }
                 ChoiceGrid(hours.keys.toList(), state.slotId, { hours[it].orEmpty() }) { vm.selectSlot(it) }
@@ -275,7 +277,7 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
         }
         VSpace(14.dp)
         StaffButton(
-            if (state.isSaving) "Agendando..." else "Confirmar cita",
+            if (state.isSaving) tr(R.string.booking) else tr(R.string.confirmAppointment),
             onClick = { if (!state.isSaving) vm.submit() },
             icon = R.drawable.lucide_ic_check,
         )
@@ -283,7 +285,7 @@ fun NewAppointmentScreen(nav: NavController, patientId: String? = null) {
     }
 }
 
-private val DAY_CHIP = DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag("es-PE"))
+private val DAY_CHIP = DateTimeFormatter.ofPattern("EEE d MMM", AppText.locale)
 private val HOUR_CHIP = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Opciones en filas de 3, como el selector de horas del prototipo. */
@@ -330,7 +332,7 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
         tab = null,
         showBottomBar = false,
         topBar = {
-            StaffBackTopBar("Ficha del Paciente", onBack = { nav.popBackStack() })
+            StaffBackTopBar(tr(R.string.patientRecord), onBack = { nav.popBackStack() })
         },
     ) {
         VSpace(16.dp)
@@ -339,7 +341,7 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
                 StaffInitials(patient.initials, size = 64.dp, fontSize = 16)
                 HSpace(14.dp)
                 Column {
-                    StaffPill("Paciente activo", background = Color(0x3310B981), color = Color(0xFFA7F3D0))
+                    StaffPill(tr(R.string.activePatient), background = Color(0x3310B981), color = Color(0xFFA7F3D0))
                     VSpace(4.dp)
                     Txt(patient.fullName, 20, weight = FontWeight.Bold, color = White, family = Inter, letterSpacing = (-0.6).sp)
                     Txt("ID #${patient.ficha}", 10, color = Slate300, family = Inter)
@@ -348,42 +350,42 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
             VSpace(22.dp)
             Row {
                 Column(Modifier.weight(1f)) {
-                    Txt("TELÉFONO", 8, color = Slate300, family = Inter)
+                    Txt(tr(R.string.phone), 8, color = Slate300, family = Inter)
                     VSpace(6.dp)
                     Txt(patient.phone, 15, color = White, family = Inter)
                 }
                 Column(Modifier.weight(1f)) {
-                    Txt("ÚLTIMA VISITA", 8, color = Slate300, family = Inter)
+                    Txt(tr(R.string.lastVisit), 8, color = Slate300, family = Inter)
                     VSpace(6.dp)
-                    Txt(record.lastVisit ?: "Sin visitas", 15, color = White, family = Inter)
+                    Txt(record.lastVisit ?: tr(R.string.noVisits), 15, color = White, family = Inter)
                 }
             }
             VSpace(18.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StaffButton("Llamar", {}, R.drawable.lucide_ic_phone, background = White, contentColor = Color(0xFF0013C1), height = 46.dp, modifier = Modifier.weight(1f))
-                StaffButton("Mensaje", {}, R.drawable.lucide_ic_mail, background = White, contentColor = Color(0xFF0013C1), height = 46.dp, modifier = Modifier.weight(1f))
+                StaffButton(tr(R.string.call), {}, R.drawable.lucide_ic_phone, background = White, contentColor = Color(0xFF0013C1), height = 46.dp, modifier = Modifier.weight(1f))
+                StaffButton(tr(R.string.message), {}, R.drawable.lucide_ic_mail, background = White, contentColor = Color(0xFF0013C1), height = 46.dp, modifier = Modifier.weight(1f))
             }
         }
         VSpace(24.dp)
-        StaffSectionTitle("Última prescripción")
+        StaffSectionTitle(tr(R.string.latestPrescription2))
         VSpace(12.dp)
         val rx = record.prescription
         if (rx == null) {
-            EmptyCard(if (record.isLoading) "Cargando..." else "Aún no tiene recetas registradas.")
+            EmptyCard(if (record.isLoading) tr(R.string.loading2) else tr(R.string.noPrescriptionsHaveBeenRecordedYet))
         } else {
             Column(Modifier.fillMaxWidth().staffCard().padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LIcon(R.drawable.lucide_ic_eye, StaffAccent, 26.dp)
                     HSpace(14.dp)
                     Column(Modifier.weight(1f)) {
-                        Txt("Última Prescripción", 18, color = StaffInk, family = Inter)
+                        Txt(tr(R.string.latestPrescription), 18, color = StaffInk, family = Inter)
                         Txt(rx.dateLabel, 8, color = StaffInk, family = Inter)
                     }
                 }
                 VSpace(14.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EyeBox("Ojo derecho", rx.rightEye, rx.rightDetail, Modifier.weight(1f))
-                    EyeBox("Ojo izquierdo", rx.leftEye, rx.leftDetail, Modifier.weight(1f))
+                    EyeBox(tr(R.string.rightEye), rx.rightEye, rx.rightDetail, Modifier.weight(1f))
+                    EyeBox(tr(R.string.leftEye), rx.leftEye, rx.leftDetail, Modifier.weight(1f))
                 }
                 rx.note?.let { note ->
                     VSpace(8.dp)
@@ -394,11 +396,11 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
             }
         }
         VSpace(24.dp)
-        StaffSectionTitle("Próxima cita")
+        StaffSectionTitle(tr(R.string.nextAppointment))
         VSpace(12.dp)
         val next = record.nextAppointment
         if (next == null) {
-            EmptyCard(if (record.isLoading) "Cargando..." else "No tiene citas próximas.")
+            EmptyCard(if (record.isLoading) tr(R.string.loading2) else tr(R.string.noUpcomingAppointments))
         } else {
             Row(
                 Modifier.fillMaxWidth().staffCard().tap { nav.navigate(Routes.S_AGENDA) }.padding(14.dp),
@@ -415,7 +417,7 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
                 HSpace(12.dp)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     StaffPill(next.statusLabel)
-                    Txt("Evaluación visual completa", 13, color = StaffInk, family = Inter)
+                    Txt(tr(R.string.completeEyeExamination), 13, color = StaffInk, family = Inter)
                     Txt(next.timeLabel, 10, color = Slate400, family = Inter)
                 }
                 LIcon(R.drawable.lucide_ic_chevron_right, StaffInk, 20.dp)
@@ -427,23 +429,23 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
                     Modifier.fillMaxWidth().tap {
                         recordVm.cancelNextAppointment { day, error ->
                             if (day != null) vm.refreshAgenda(day)
-                            Toast.makeText(context, error ?: "Cita cancelada.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, error ?: tr(R.string.appointmentCanceled2), Toast.LENGTH_SHORT).show()
                         }
                     }.padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Txt(if (record.isCancelling) "Cancelando..." else "Cancelar cita", 13, color = StaffAccent, family = Inter)
+                    Txt(if (record.isCancelling) tr(R.string.canceling) else tr(R.string.cancelAppointment), 13, color = StaffAccent, family = Inter)
                 }
             }
         }
         VSpace(24.dp)
         val lensOrder = record.lensOrder
-        StaffSectionTitle("Proceso de sus lentes", lensOrder?.let { "Orden ${it.code}" }) {
+        StaffSectionTitle(tr(R.string.lensProductionProgress), lensOrder?.let { tr(R.string.order1, it.code) }) {
             lensOrder?.let { nav.navigate(Routes.workOrder(it.id)) }
         }
         VSpace(12.dp)
         if (lensOrder == null) {
-            EmptyCard(if (record.isLoading) "Cargando…" else "El paciente no tiene órdenes de trabajo.")
+            EmptyCard(if (record.isLoading) tr(R.string.loading) else tr(R.string.thePatientHasNoWorkOrders))
         } else {
             Column(Modifier.fillMaxWidth().staffCard().tap { nav.navigate(Routes.workOrder(lensOrder.id)) }.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -474,7 +476,7 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
             }
             if (record.openSales.isNotEmpty()) {
                 VSpace(24.dp)
-                StaffSectionTitle("Ventas por cerrar")
+                StaffSectionTitle(tr(R.string.salesAwaitingClosure))
                 VSpace(12.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     record.openSales.forEach { sale ->
@@ -496,15 +498,15 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
         }
         VSpace(18.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StaffButton("Nueva cita", { nav.navigate(Routes.newAppointment(patient.id)) }, R.drawable.lucide_ic_calendar, modifier = Modifier.weight(1f))
+            StaffButton(tr(R.string.newAppointment), { nav.navigate(Routes.newAppointment(patient.id)) }, R.drawable.lucide_ic_calendar, modifier = Modifier.weight(1f))
             if (state.role.can(StaffFeature.CLINICAL)) {
             StaffButton(
-                "Iniciar atención",
+                tr(R.string.startConsultation),
                 {
                     if (next?.canStartCare == true) {
                         nav.navigate(Routes.clinicalCare(next.appointmentId, patient.id))
                     } else {
-                        Toast.makeText(context, "El paciente no tiene una cita para hoy", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, tr(R.string.thePatientHasNoAppointmentToday), Toast.LENGTH_SHORT).show()
                     }
                 },
                 R.drawable.lucide_ic_plus,
@@ -517,7 +519,7 @@ fun StaffPatientRecordScreen(nav: NavController, id: String) {
         }
         if (state.role.can(StaffFeature.QUOTES)) {
             VSpace(10.dp)
-            StaffButton("Crear cotización", { nav.navigate(Routes.quote(patient.id)) }, R.drawable.lucide_ic_file_text)
+            StaffButton(tr(R.string.createQuotation), { nav.navigate(Routes.quote(patient.id)) }, R.drawable.lucide_ic_file_text)
         }
         VSpace(24.dp)
     }
@@ -554,7 +556,7 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
         nav = nav,
         tab = null,
         showBottomBar = false,
-        topBar = { StaffBackTopBar("Producción", onBack = { nav.popBackStack() }) },
+        topBar = { StaffBackTopBar(tr(R.string.production), onBack = { nav.popBackStack() }) },
     ) {
         VSpace(20.dp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -574,13 +576,13 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
                 ) {
                     Txt("$count", 13, color = if (selected) White else StaffHeader, family = Inter)
                     VSpace(4.dp)
-                    Txt(item.label, 8, color = if (selected) White else StaffInk, family = Inter)
+                    Txt(stageLabel(item), 8, color = if (selected) White else StaffInk, family = Inter)
                 }
             }
         }
         VSpace(26.dp)
         Txt(
-            "${ProductionStage.entries[stage].label} · ${orders.size}",
+            "${stageLabel(ProductionStage.entries[stage])} · ${orders.size}",
             18,
             weight = FontWeight.Bold,
             color = StaffInk,
@@ -588,14 +590,14 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
             modifier = Modifier.padding(start = 4.dp),
         )
         VSpace(14.dp)
-        if (orders.isEmpty()) Txt("No hay órdenes en esta etapa.", 12, color = Slate400, family = Inter)
+        if (orders.isEmpty()) Txt(tr(R.string.thereAreNoOrdersAtThisStage), 12, color = Slate400, family = Inter)
         orders.forEach { order ->
             Column(Modifier.fillMaxWidth().staffCard().tap { order.id?.let { nav.navigate(Routes.workOrder(it)) } }.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (order.needsAttention) {
-                        StaffPill("Requiere atención", icon = R.drawable.lucide_ic_bell)
+                        StaffPill(tr(R.string.needsAttention), icon = R.drawable.lucide_ic_bell)
                     } else {
-                        StaffPill(ProductionStage.entries[stage].label, icon = R.drawable.lucide_ic_clock)
+                        StaffPill(stageLabel(ProductionStage.entries[stage]), icon = R.drawable.lucide_ic_clock)
                     }
                     androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     Txt(order.code, 9, color = StaffInk, family = Inter)
@@ -618,7 +620,7 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
             VSpace(6.dp)
             Txt(
                 // US10: sin conexión el tablero guardado es de solo lectura.
-                if (offline != null) "Tablero guardado en solo lectura: para cambiar una orden necesitas conexión." else "Órdenes sincronizadas con el backend.",
+                if (offline != null) tr(R.string.savedBoardInReadOnlyModeYou) else tr(R.string.ordersSynchronizedWithTheBackend),
                 10,
                 color = Slate400,
                 family = Inter,
@@ -627,3 +629,13 @@ fun ProductionScreen(nav: NavController, initialStage: String? = null) {
         VSpace(24.dp)
     }
 }
+
+/** Nombre de la etapa del taller en el idioma elegido. */
+private fun stageLabel(stage: ProductionStage): String =
+    when (stage) {
+        ProductionStage.PENDING -> tr(R.string.stageNotStarted)
+        ProductionStage.IN_WORKSHOP -> tr(R.string.stageInProduction)
+        ProductionStage.QUALITY_CONTROL -> tr(R.string.stageQualityControl)
+        ProductionStage.READY_FOR_DELIVERY -> tr(R.string.stageReady)
+        ProductionStage.DELIVERED -> tr(R.string.stageDelivered)
+    }
