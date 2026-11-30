@@ -55,6 +55,7 @@ import com.logix.optiflow.presentation.theme.Slate500
 import com.logix.optiflow.presentation.theme.Slate700
 import com.logix.optiflow.presentation.theme.White
 import com.logix.optiflow.i18n.tr
+import com.logix.optiflow.BuildConfig
 import com.logix.optiflow.R
 
 @Composable
@@ -201,7 +202,7 @@ fun InfoScreen(nav: NavController, topic: InfoTopic, staff: Boolean) {
             }
             VSpace(12.dp)
             Txt(
-                tr(R.string.optiflowVersion100),
+                tr(R.string.optiflowVersion, BuildConfig.VERSION_NAME),
                 12,
                 color = Slate300,
                 align = TextAlign.Center,

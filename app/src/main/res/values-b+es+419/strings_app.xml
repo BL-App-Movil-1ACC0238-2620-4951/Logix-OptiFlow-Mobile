@@ -460,7 +460,7 @@
     <string name="opticalStoreWorkshop">Taller de la óptica</string>
     <string name="optiflowOpticalStore">Óptica OptiFlow</string>
     <string name="optiflowOptometrist">Optometrista de OptiFlow</string>
-    <string name="optiflowVersion100">OptiFlow · Versión 1.0.0</string>
+    <string name="optiflowVersion">OptiFlow · Versión %1$s</string>
     <string name="optional">Opcional</string>
     <string name="optional0To4">Opcional · 0 a 4</string>
     <string name="optionalDdMmYyyy">Opcional · dd/mm/aaaa</string>

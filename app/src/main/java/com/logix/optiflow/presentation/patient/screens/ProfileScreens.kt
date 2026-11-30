@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.logix.optiflow.BuildConfig
 import com.logix.optiflow.R
 import com.logix.optiflow.presentation.navigation.Routes
 import com.logix.optiflow.presentation.navigation.switchRoot
@@ -359,7 +360,7 @@ fun SettingsScreen(nav: NavController, staff: Boolean = false) {
             }
             VSpace(36.dp)
             Txt(
-                tr(R.string.optiflowVersion100),
+                tr(R.string.optiflowVersion, BuildConfig.VERSION_NAME),
                 12,
                 color = Slate300,
                 align = TextAlign.Center,
