@@ -238,7 +238,6 @@
     <string name="eye">Eye</string>
     <string name="eyeExamination">Eye examination</string>
     <string name="eyeExaminationLensesFrames">Eye examination · Lenses · Frames</string>
-    <string name="eyeExaminationsAndPrescriptionsAreTheResponsibilityOf">Eye examinations and prescriptions are the responsibility of each optical store\'s optometrist.</string>
     <string name="faceDetected">Face detected</string>
     <string name="familyEyeHistory">Family eye history</string>
     <string name="favorites">Favorites</string>
@@ -286,7 +285,6 @@
     <string name="howDoIPay">How do I pay?</string>
     <string name="howWasYourExperienceAt">How was your experience at %1$s?</string>
     <string name="iAcceptThe">"I accept the "</string>
-    <string name="ifYouCannotAttendAnAppointmentCancelIt">If you cannot attend an appointment, cancel it so another patient can book the time slot.</string>
     <string name="ifYouShareYourPhoneSignOutFrom">If you share your phone, sign out from My Profile.</string>
     <string name="inactive">Inactive</string>
     <string name="inAppointmentsOpenTheAppointmentAndTapCancel">In Appointments, open the appointment and tap Cancel appointment or Reschedule appointment.</string>
@@ -460,7 +458,6 @@
     <string name="opticalStoresCouldNotBeLoadedCheckYour">Optical stores could not be loaded. Check your connection and try again.</string>
     <string name="opticalStoresCouldNotBeLoadedTryAgain">Optical stores could not be loaded. Try again.</string>
     <string name="opticalStoreWorkshop">Optical store workshop</string>
-    <string name="optiflowConnectsPatientsWithOpticalStoresToBook">OptiFlow connects patients with optical stores to book appointments, view prescriptions, track orders and pay.</string>
     <string name="optiflowOpticalStore">OptiFlow optical store</string>
     <string name="optiflowOptometrist">OptiFlow optometrist</string>
     <string name="optiflowVersion100">OptiFlow · Version 1.0.0</string>
@@ -743,7 +740,6 @@
     <string name="theSupplierNoLongerExistsChooseAnother">The supplier no longer exists. Choose another one.</string>
     <string name="theTemporaryPasswordMustContainAtLeast8">The temporary password must contain at least 8 characters.</string>
     <string name="theTreatmentAndTheFrameCanHave">The treatment and the frame can have up to 255 characters.</string>
-    <string name="theVirtualTryOnIsAGuideFrames">The virtual try-on is a guide: frames may look slightly different in person.</string>
     <string name="thisFrameIsOutOfStockAtThis">This frame is out of stock at this optical store.</string>
     <string name="thisMonthSSalesProductionAndInventory">This month\'s sales, production and inventory</string>
     <string name="thisQuotationAlreadyHasASale">This quotation already has a sale.</string>
@@ -786,7 +782,6 @@
     <string name="upToUnitsCanBeAdded">Up to %1$s units can be added.</string>
     <string name="useNewAppointmentToSelectAPatientAnd">Use New appointment to select a patient and an available slot. The agenda moves to the booked date.</string>
     <string name="useOurArCameraToSeeHowThey">Use our AR camera to see how they look on you</string>
-    <string name="usingTheApp">Using the app</string>
     <string name="value0ToEnterThemLater">0 to enter them later</string>
     <string name="value100OnYourBirthday">+100 on your\nbirthday</string>
     <string name="value1AlertNeedsAttention">1 alert needs attention</string>
@@ -813,9 +808,7 @@
     <string name="wasRegisteredAs">%1$s was registered as %2$s.</string>
     <string name="weCouldNotFindWhatYouAre">We could not find what you are looking for.</string>
     <string name="wed">WED</string>
-    <string name="weDoNotSellOrShareYourData">We do not sell or share your data with third parties. The exception is Mercado Pago, solely to process your payments.</string>
     <string name="weLookForwardToSeeingYouArrive10">We look forward to seeing you. Arrive 10 minutes before your appointment.</string>
-    <string name="weUseYourNameEmailPhoneNumberAppointments">We use your name, email, phone number, appointments, prescriptions and purchases only to provide the service.</string>
     <string name="weWillNotifyYou24HoursInAdvance">We will notify you 24 hours in advance.</string>
     <string name="whatAreOptiflowPoints">What are OptiFlow points?</string>
     <string name="whatYouViewedLastIsSavedOn">What you viewed last is saved on this phone so you can see it without internet. It is deleted when you log out.</string>
@@ -835,9 +828,7 @@
     <string name="yesCancel">Yes, cancel</string>
     <string name="yesterday">Yesterday</string>
     <string name="youAlreadyRatedThisStore">You already rated this store.</string>
-    <string name="youAreResponsibleForKeepingYourPasswordPrivate">You are responsible for keeping your password private.</string>
     <string name="youBookTheTimeSlotTheOpticalStore">You book the time slot; the optical store reviews your needs and confirms the appropriate service.</string>
-    <string name="youCanChangeYourNameAndPhoneNumber">You can change your name and phone number in My Profile → Edit profile. To delete your data, contact your optical store.</string>
     <string name="youCannotDeactivateYourOwnAccount">You cannot deactivate your own account.</string>
     <string name="youDoNotHavePermissionToDo">You do not have permission to do this.</string>
     <string name="youHaveNoCanceledAppointments">You have no canceled appointments.</string>
@@ -860,7 +851,6 @@
     <string name="yourFirstAndLastName">Your first and last name</string>
     <string name="yourHealthData">Your health data</string>
     <string name="yourHealthDataIsStoredSecurely">Your health data is stored securely.</string>
-    <string name="yourInformation">Your information</string>
     <string name="yourLastPaymentWasDeclinedYouCanTry">Your last payment was declined. You can try again.</string>
     <string name="yourLatestPrescription">Your latest prescription</string>
     <string name="yourLensesAreInProgress">Your lenses are in progress</string>
@@ -909,4 +899,35 @@
     <string name="availableShort">%1$s avail.</string>
     <string name="appointmentsTab">Visits</string>
     <string name="agendaTab">Schedule</string>
+    <string name="termsAcceptanceTitle">1. Acceptance</string>
+    <string name="termsAcceptance1">By creating your account you accept these Terms of Service and the OptiFlow Privacy Policy. If you do not agree, please do not use the app.</string>
+    <string name="termsAcceptance2">Last updated: November 2026.</string>
+    <string name="termsServiceTitle">2. The service</string>
+    <string name="termsService1">OptiFlow connects patients with optical stores to book eye examinations, check prescriptions, browse frames and follow their orders.</string>
+    <string name="termsService2">The app does not replace in-person care: the examination, the prescription and the lens fitting are the responsibility of the store\'s optometrist.</string>
+    <string name="termsService3">The virtual try-on is only a guide. Size and final fit are confirmed at the store.</string>
+    <string name="termsAccountTitle">3. Your account</string>
+    <string name="termsAccount1">Register with real information: your name, email and phone number.</string>
+    <string name="termsAccount2">Keep your password private and sign out on shared devices.</string>
+    <string name="termsAccount3">Accounts used to impersonate someone else or to book fake appointments may be suspended.</string>
+    <string name="termsOrdersTitle">4. Appointments, orders and payments</string>
+    <string name="termsOrders1">Appointments depend on the time slots each store publishes. If you cannot attend, cancel from My appointments to free the slot.</string>
+    <string name="termsOrders2">Prices are shown in soles (S/) as stated in your quotation, and payment is made at the store.</string>
+    <string name="termsOrders3">Delivery dates are estimates and may change if the workshop needs more time.</string>
+    <string name="termsOrders4">OptiFlow points have no cash value and can only be used as a benefit at the store.</string>
+    <string name="privacyDataTitle">5. Data we collect</string>
+    <string name="privacyData1">Your name, email, phone number and date of birth.</string>
+    <string name="privacyData2">The appointments, clinical records, prescriptions, quotations and orders that the store registers for you.</string>
+    <string name="privacyData3">The camera is only used for the virtual try-on and is processed on your phone; the images are not stored.</string>
+    <string name="privacyUseTitle">6. How we use your data</string>
+    <string name="privacyUse1">To manage your appointments, prescriptions and orders and to send you reminders about them.</string>
+    <string name="privacyUse2">Only authorized store staff can see your clinical record, according to their role.</string>
+    <string name="privacyUse3">We do not sell or share your data with third parties for commercial purposes.</string>
+    <string name="privacyUse4">Your password is stored encrypted and the connection to the server uses HTTPS.</string>
+    <string name="privacyRightsTitle">7. Your rights</string>
+    <string name="privacyRights1">You can update your name and phone number from My profile.</string>
+    <string name="privacyRights2">You can ask the store for a copy or the deletion of your data, under Peru\'s Personal Data Protection Law (Law No. 29733).</string>
+    <string name="privacyRights3">Clinical records are kept for the time required by health regulations.</string>
+    <string name="termsChangesTitle">8. Changes</string>
+    <string name="termsChanges1">If we change these terms we will let you know in the app. Continuing to use it means you accept the new version.</string>
 </resources>

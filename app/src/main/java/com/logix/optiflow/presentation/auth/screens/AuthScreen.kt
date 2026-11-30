@@ -39,7 +39,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -84,7 +86,7 @@ import com.logix.optiflow.presentation.shared.components.currentLanguageName
 private val CtaNavy = Color(0xFF1C3C78)
 
 @Composable
-fun AuthScreen(onAuthenticated: (UserRole) -> Unit) {
+fun AuthScreen(onAuthenticated: (UserRole) -> Unit, onOpenTerms: () -> Unit) {
     val viewModel: AuthViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsState()
 
@@ -120,7 +122,7 @@ fun AuthScreen(onAuthenticated: (UserRole) -> Unit) {
             VSpace(2.dp)
             Txt(tr(R.string.yourOpticalStoreAlwaysNearby), 16, color = Tagline, family = OpenSansCondensed)
             VSpace(30.dp)
-            AuthCard(state, viewModel)
+            AuthCard(state, viewModel, onOpenTerms)
             VSpace(20.dp)
             var pickLanguage by remember { mutableStateOf(false) }
             Txt(
@@ -136,7 +138,7 @@ fun AuthScreen(onAuthenticated: (UserRole) -> Unit) {
 }
 
 @Composable
-private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
+private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel, onOpenTerms: () -> Unit) {
     Column(
         Modifier
             .padding(horizontal = 26.dp)
@@ -236,7 +238,7 @@ private fun AuthCard(state: AuthUiState, viewModel: AuthViewModel) {
                     },
                 )
             }
-            if (state.isRegisterMode) TermsRow(state.acceptedTerms, viewModel::toggleTerms)
+            if (state.isRegisterMode) TermsRow(state.acceptedTerms, viewModel::toggleTerms, onOpenTerms)
             ErrorBanner(state.errorMessage)
             VSpace(4.dp)
             SolidButton(
@@ -410,7 +412,8 @@ private fun AuthInput(
 }
 
 @Composable
-private fun TermsRow(checked: Boolean, onToggle: () -> Unit) {
+private fun TermsRow(checked: Boolean, onToggle: () -> Unit, onOpenTerms: () -> Unit) {
+    val link = SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)
     Row(Modifier.fillMaxWidth().tap(onToggle), verticalAlignment = Alignment.Top) {
         Box(
             Modifier
@@ -427,9 +430,9 @@ private fun TermsRow(checked: Boolean, onToggle: () -> Unit) {
         androidx.compose.material3.Text(
             buildAnnotatedString {
                 append(tr(R.string.iAcceptThe))
-                withStyle(SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)) { append(tr(R.string.termsOfService)) }
+                withLink(LinkAnnotation.Clickable("terms", TextLinkStyles(link)) { onOpenTerms() }) { append(tr(R.string.termsOfService)) }
                 append(tr(R.string.andThe))
-                withStyle(SpanStyle(color = Electric, fontWeight = FontWeight.SemiBold)) { append(tr(R.string.privacyPolicy)) }
+                withLink(LinkAnnotation.Clickable("privacy", TextLinkStyles(link)) { onOpenTerms() }) { append(tr(R.string.privacyPolicy)) }
                 append(tr(R.string.fromOptiflow))
             },
             style = TextStyle(fontFamily = Jakarta, fontSize = 11.sp, color = Slate500, lineHeight = 16.sp),

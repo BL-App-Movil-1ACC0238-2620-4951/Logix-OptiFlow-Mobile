@@ -238,7 +238,6 @@
     <string name="eye">Ojo</string>
     <string name="eyeExamination">Evaluación visual</string>
     <string name="eyeExaminationLensesFrames">Examen visual · Lentes · Monturas</string>
-    <string name="eyeExaminationsAndPrescriptionsAreTheResponsibilityOf">La atención visual y las recetas son responsabilidad del optómetra de cada óptica.</string>
     <string name="faceDetected">Rostro detectado</string>
     <string name="familyEyeHistory">Antecedentes oculares familiares</string>
     <string name="favorites">Favoritos</string>
@@ -286,7 +285,6 @@
     <string name="howDoIPay">¿Cómo pago?</string>
     <string name="howWasYourExperienceAt">¿Cómo te atendieron en %1$s?</string>
     <string name="iAcceptThe">"Acepto los "</string>
-    <string name="ifYouCannotAttendAnAppointmentCancelIt">Si no vas a asistir a una cita, cancélala para que el horario quede libre para otro paciente.</string>
     <string name="ifYouShareYourPhoneSignOutFrom">Si usas un celular compartido, cierra sesión desde Mi Perfil.</string>
     <string name="inactive">Inactivo</string>
     <string name="inAppointmentsOpenTheAppointmentAndTapCancel">En Citas, abre la cita y toca Cancelar cita o Reprogramar cita.</string>
@@ -460,7 +458,6 @@
     <string name="opticalStoresCouldNotBeLoadedCheckYour">No se pudieron cargar las ópticas. Revisa tu conexión e intenta de nuevo.</string>
     <string name="opticalStoresCouldNotBeLoadedTryAgain">No se pudieron cargar las ópticas. Intenta de nuevo.</string>
     <string name="opticalStoreWorkshop">Taller de la óptica</string>
-    <string name="optiflowConnectsPatientsWithOpticalStoresToBook">OptiFlow conecta a pacientes con ópticas para reservar citas, ver recetas, seguir pedidos y pagar.</string>
     <string name="optiflowOpticalStore">Óptica OptiFlow</string>
     <string name="optiflowOptometrist">Optometrista de OptiFlow</string>
     <string name="optiflowVersion100">OptiFlow · Versión 1.0.0</string>
@@ -743,7 +740,6 @@
     <string name="theSupplierNoLongerExistsChooseAnother">El proveedor ya no existe. Elige otro.</string>
     <string name="theTemporaryPasswordMustContainAtLeast8">La contraseña temporal debe tener al menos 8 caracteres.</string>
     <string name="theTreatmentAndTheFrameCanHave">El tratamiento y la montura pueden tener hasta 255 caracteres.</string>
-    <string name="theVirtualTryOnIsAGuideFrames">El probador virtual es una referencia: la montura puede verse un poco distinta en persona.</string>
     <string name="thisFrameIsOutOfStockAtThis">Esa montura no tiene stock en esta óptica.</string>
     <string name="thisMonthSSalesProductionAndInventory">Ventas, producción e inventario del mes</string>
     <string name="thisQuotationAlreadyHasASale">Esta cotización ya tiene una venta.</string>
@@ -786,7 +782,6 @@
     <string name="upToUnitsCanBeAdded">Se pueden ingresar hasta %1$s unidades.</string>
     <string name="useNewAppointmentToSelectAPatientAnd">Con Nueva cita eliges al paciente y un turno libre. La agenda pasa al día de la cita agendada.</string>
     <string name="useOurArCameraToSeeHowThey">Usa nuestra cámara AR para ver cómo te quedan</string>
-    <string name="usingTheApp">Uso de la app</string>
     <string name="value0ToEnterThemLater">0 para ingresarlas después</string>
     <string name="value100OnYourBirthday">+100 en tu\ncumpleaños</string>
     <string name="value1AlertNeedsAttention">1 alerta requiere atención</string>
@@ -813,9 +808,7 @@
     <string name="wasRegisteredAs">Se registró a %1$s como %2$s.</string>
     <string name="weCouldNotFindWhatYouAre">No encontramos lo que buscas.</string>
     <string name="wed">MIÉ</string>
-    <string name="weDoNotSellOrShareYourData">No vendemos ni compartimos tus datos con terceros. La excepción es Mercado Pago, solo para procesar tus pagos.</string>
     <string name="weLookForwardToSeeingYouArrive10">Te esperamos en la óptica. Llega 10 minutos antes de tu cita.</string>
-    <string name="weUseYourNameEmailPhoneNumberAppointments">Usamos tu nombre, correo, teléfono, citas, recetas y compras solo para darte el servicio.</string>
     <string name="weWillNotifyYou24HoursInAdvance">Te avisaremos 24 horas antes.</string>
     <string name="whatAreOptiflowPoints">¿Qué son los puntos OptiFlow?</string>
     <string name="whatYouViewedLastIsSavedOn">Lo último que consultaste queda guardado en este celular para que lo veas sin internet. Se borra al cerrar sesión.</string>
@@ -835,9 +828,7 @@
     <string name="yesCancel">Sí, cancelar</string>
     <string name="yesterday">Ayer</string>
     <string name="youAlreadyRatedThisStore">Ya calificaste esta óptica antes.</string>
-    <string name="youAreResponsibleForKeepingYourPasswordPrivate">Eres responsable de no compartir tu contraseña.</string>
     <string name="youBookTheTimeSlotTheOpticalStore">Reservas el horario; la óptica revisará tu necesidad y confirmará el servicio correspondiente.</string>
-    <string name="youCanChangeYourNameAndPhoneNumber">Puedes cambiar tu nombre y teléfono en Mi Perfil → Editar perfil. Para eliminar tus datos, pídelo en tu óptica.</string>
     <string name="youCannotDeactivateYourOwnAccount">No puedes desactivar tu propia cuenta.</string>
     <string name="youDoNotHavePermissionToDo">No tienes permiso para hacer esta acción.</string>
     <string name="youHaveNoCanceledAppointments">No tienes citas canceladas.</string>
@@ -860,7 +851,6 @@
     <string name="yourFirstAndLastName">Tu nombre y apellido</string>
     <string name="yourHealthData">Tus datos de salud</string>
     <string name="yourHealthDataIsStoredSecurely">Tus datos de salud se almacenan de forma segura.</string>
-    <string name="yourInformation">Tu información</string>
     <string name="yourLastPaymentWasDeclinedYouCanTry">Tu último pago fue rechazado. Puedes intentarlo de nuevo.</string>
     <string name="yourLatestPrescription">Tu receta más reciente</string>
     <string name="yourLensesAreInProgress">Tus lentes están en proceso</string>
@@ -909,4 +899,35 @@
     <string name="availableShort">%1$s disp.</string>
     <string name="appointmentsTab">Citas</string>
     <string name="agendaTab">Citas</string>
+    <string name="termsAcceptanceTitle">1. Aceptación</string>
+    <string name="termsAcceptance1">Al crear tu cuenta aceptas estos Términos de Servicio y la Política de Privacidad de OptiFlow. Si no estás de acuerdo, no uses la app.</string>
+    <string name="termsAcceptance2">Última actualización: noviembre de 2026.</string>
+    <string name="termsServiceTitle">2. El servicio</string>
+    <string name="termsService1">OptiFlow conecta a pacientes con ópticas para reservar exámenes visuales, consultar sus recetas, ver monturas y seguir sus pedidos.</string>
+    <string name="termsService2">La app no reemplaza la atención presencial: el examen, la receta y la adaptación de los lentes son responsabilidad del optómetra de la óptica.</string>
+    <string name="termsService3">El probador virtual es referencial. La medida y el ajuste final se confirman en la tienda.</string>
+    <string name="termsAccountTitle">3. Tu cuenta</string>
+    <string name="termsAccount1">Registra datos reales: tu nombre, correo y teléfono.</string>
+    <string name="termsAccount2">Mantén tu contraseña en privado y cierra sesión en equipos compartidos.</string>
+    <string name="termsAccount3">Las cuentas que se usen para suplantar a otra persona o para reservar citas falsas pueden ser suspendidas.</string>
+    <string name="termsOrdersTitle">4. Citas, pedidos y pagos</string>
+    <string name="termsOrders1">Las citas dependen de los horarios que publica cada óptica. Si no puedes asistir, cancela desde Mis citas para liberar el horario.</string>
+    <string name="termsOrders2">Los precios se muestran en soles (S/) según tu cotización y el pago se realiza en la óptica.</string>
+    <string name="termsOrders3">Las fechas de entrega son estimadas y pueden cambiar si el taller necesita más tiempo.</string>
+    <string name="termsOrders4">Los puntos OptiFlow no tienen valor en efectivo y solo se usan como beneficio en la óptica.</string>
+    <string name="privacyDataTitle">5. Datos que recopilamos</string>
+    <string name="privacyData1">Tu nombre, correo, teléfono y fecha de nacimiento.</string>
+    <string name="privacyData2">Las citas, historias clínicas, recetas, cotizaciones y pedidos que la óptica registra a tu nombre.</string>
+    <string name="privacyData3">La cámara solo se usa para el probador virtual y se procesa en tu teléfono; las imágenes no se guardan.</string>
+    <string name="privacyUseTitle">6. Cómo usamos tus datos</string>
+    <string name="privacyUse1">Para gestionar tus citas, recetas y pedidos y enviarte avisos sobre ellos.</string>
+    <string name="privacyUse2">Solo el personal autorizado de la óptica puede ver tu historia clínica, según su rol.</string>
+    <string name="privacyUse3">No vendemos ni compartimos tus datos con terceros con fines comerciales.</string>
+    <string name="privacyUse4">Tu contraseña se guarda cifrada y la conexión con el servidor usa HTTPS.</string>
+    <string name="privacyRightsTitle">7. Tus derechos</string>
+    <string name="privacyRights1">Puedes actualizar tu nombre y teléfono desde Mi perfil.</string>
+    <string name="privacyRights2">Puedes pedir a la óptica una copia o la eliminación de tus datos, según la Ley N.° 29733 de Protección de Datos Personales del Perú.</string>
+    <string name="privacyRights3">Las historias clínicas se conservan el tiempo que exige la normativa de salud.</string>
+    <string name="termsChangesTitle">8. Cambios</string>
+    <string name="termsChanges1">Si cambiamos estos términos te avisaremos en la app. Seguir usándola significa que aceptas la nueva versión.</string>
 </resources>

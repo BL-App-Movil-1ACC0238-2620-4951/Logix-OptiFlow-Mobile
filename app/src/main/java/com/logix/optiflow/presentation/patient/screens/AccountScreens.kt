@@ -327,26 +327,66 @@ private val STAFF_HELP =
 private val TERMS =
     listOf(
         InfoSection(
-            tr(R.string.usingTheApp),
+            tr(R.string.termsAcceptanceTitle),
             listOf(
-                tr(R.string.optiflowConnectsPatientsWithOpticalStoresToBook),
-                tr(R.string.eyeExaminationsAndPrescriptionsAreTheResponsibilityOf),
-                tr(R.string.theVirtualTryOnIsAGuideFrames),
+                tr(R.string.termsAcceptance1),
+                tr(R.string.termsAcceptance2),
             ),
         ),
         InfoSection(
-            tr(R.string.yourInformation),
+            tr(R.string.termsServiceTitle),
             listOf(
-                tr(R.string.weUseYourNameEmailPhoneNumberAppointments),
-                tr(R.string.weDoNotSellOrShareYourData),
-                tr(R.string.youCanChangeYourNameAndPhoneNumber),
+                tr(R.string.termsService1),
+                tr(R.string.termsService2),
+                tr(R.string.termsService3),
             ),
         ),
         InfoSection(
-            tr(R.string.yourAccount),
+            tr(R.string.termsAccountTitle),
             listOf(
-                tr(R.string.youAreResponsibleForKeepingYourPasswordPrivate),
-                tr(R.string.ifYouCannotAttendAnAppointmentCancelIt),
+                tr(R.string.termsAccount1),
+                tr(R.string.termsAccount2),
+                tr(R.string.termsAccount3),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.termsOrdersTitle),
+            listOf(
+                tr(R.string.termsOrders1),
+                tr(R.string.termsOrders2),
+                tr(R.string.termsOrders3),
+                tr(R.string.termsOrders4),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.privacyDataTitle),
+            listOf(
+                tr(R.string.privacyData1),
+                tr(R.string.privacyData2),
+                tr(R.string.privacyData3),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.privacyUseTitle),
+            listOf(
+                tr(R.string.privacyUse1),
+                tr(R.string.privacyUse2),
+                tr(R.string.privacyUse3),
+                tr(R.string.privacyUse4),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.privacyRightsTitle),
+            listOf(
+                tr(R.string.privacyRights1),
+                tr(R.string.privacyRights2),
+                tr(R.string.privacyRights3),
+            ),
+        ),
+        InfoSection(
+            tr(R.string.termsChangesTitle),
+            listOf(
+                tr(R.string.termsChanges1),
             ),
         ),
     )

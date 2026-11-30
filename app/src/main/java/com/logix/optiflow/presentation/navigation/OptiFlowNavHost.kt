@@ -108,6 +108,8 @@ fun OptiFlowNavHost(
                 onAuthenticated = { role ->
                     navController.switchRoot(if (role == UserRole.CLINICAL) Routes.S_HOME else Routes.P_HOME)
                 },
+                // staff = true muestra la pantalla sin la barra inferior del paciente, porque aún no hay sesión.
+                onOpenTerms = { navController.navigate(Routes.info(InfoTopic.TERMS.name, staff = true)) },
             )
         }
 
