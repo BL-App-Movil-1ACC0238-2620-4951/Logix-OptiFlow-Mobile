@@ -1,6 +1,7 @@
 package com.logix.optiflow.presentation.shared.components
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -54,12 +55,16 @@ enum class PatientTab(val label: String, @param:DrawableRes val icon: Int) {
     PROFILE(tr(R.string.profile), R.drawable.lucide_ic_user),
 }
 
-enum class StaffTab(val label: String, @param:DrawableRes val icon: Int) {
-    HOME(tr(R.string.home), R.drawable.lucide_ic_house),
-    AGENDA(tr(R.string.agendaTab), R.drawable.lucide_ic_calendar),
-    PATIENTS(tr(R.string.patients), R.drawable.lucide_ic_users),
-    INVENTORY(tr(R.string.inventory), R.drawable.lucide_ic_layout_grid),
-    MORE(tr(R.string.more), R.drawable.lucide_ic_ellipsis),
+/** El texto se lee al mostrarse, así los permisos por rol se pueden probar sin recursos de Android. */
+enum class StaffTab(@param:StringRes private val labelRes: Int, @param:DrawableRes val icon: Int) {
+    HOME(R.string.home, R.drawable.lucide_ic_house),
+    AGENDA(R.string.agendaTab, R.drawable.lucide_ic_calendar),
+    PATIENTS(R.string.patients, R.drawable.lucide_ic_users),
+    INVENTORY(R.string.inventory, R.drawable.lucide_ic_layout_grid),
+    MORE(R.string.more, R.drawable.lucide_ic_ellipsis),
+    ;
+
+    val label: String get() = tr(labelRes)
 }
 
 /** Ajusta el color de los iconos de la barra de estado según el fondo de la cabecera. */
